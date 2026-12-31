@@ -110,9 +110,12 @@ class LearningController extends ChangeNotifier {
   bool isChecklistDone(String itemId) => _completedChecklistIds.contains(itemId);
 
   List<GlossaryTerm> get filteredTerms {
-    return GlossaryData.terms.where((term) {
+    final trimmed = _searchQuery.trim();
+    final scored = <(GlossaryTerm, int)>[];
+
+    for (final term in GlossaryData.terms) {
       if (_selectedCategory != null && term.category != _selectedCategory) {
-        return false;
+        continue;
       }
       final passesMode = switch (_filterMode) {
         TermFilterMode.all => true,
@@ -120,9 +123,23 @@ class LearningController extends ChangeNotifier {
         TermFilterMode.understood => _understoodTermIds.contains(term.id),
         TermFilterMode.needsReview => _reviewTermIds.contains(term.id),
       };
-      if (!passesMode) return false;
-      return term.matchesQuery(_searchQuery);
-    }).toList();
+      if (!passesMode) continue;
+
+      final score = term.searchScore(trimmed);
+      if (score > 0) {
+        scored.add((term, score));
+      }
+    }
+
+    if (trimmed.isNotEmpty) {
+      scored.sort((a, b) {
+        final scoreCompare = b.$2.compareTo(a.$2);
+        if (scoreCompare != 0) return scoreCompare;
+        return a.$1.term.compareTo(b.$1.term);
+      });
+    }
+
+    return scored.map((entry) => entry.$1).toList();
   }
 
   List<GlossaryTerm> termsForSavedView(TermFilterMode mode) {

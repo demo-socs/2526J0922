@@ -102,15 +102,58 @@ class GlossaryTerm {
   final List<String> relatedTermIds;
   final List<String> tags;
 
-  bool matchesQuery(String rawQuery) {
-    final query = rawQuery.trim().toLowerCase();
-    if (query.isEmpty) return true;
-    return term.toLowerCase().contains(query) ||
-        shortDefinition.toLowerCase().contains(query) ||
-        detailedExplanation.toLowerCase().contains(query) ||
-        category.label.toLowerCase().contains(query) ||
-        exampleScenario.toLowerCase().contains(query) ||
-        tags.any((tag) => tag.toLowerCase().contains(query));
+  bool matchesQuery(String rawQuery) => searchScore(rawQuery) > 0;
+
+  /// Scores how strongly this term matches a single- or multi-word keyword query.
+  /// Higher scores appear first in search results; 0 means no match.
+  int searchScore(String rawQuery) {
+    final normalized = rawQuery.trim().toLowerCase();
+    if (normalized.isEmpty) return 1;
+
+    final tokens = normalized
+        .split(RegExp(r'\s+'))
+        .where((token) => token.isNotEmpty)
+        .toList();
+    if (tokens.isEmpty) return 1;
+
+    final lowerTerm = term.toLowerCase();
+    final lowerShort = shortDefinition.toLowerCase();
+    final lowerDetailed = detailedExplanation.toLowerCase();
+    final lowerCategory = category.label.toLowerCase();
+    final lowerExample = exampleScenario.toLowerCase();
+    final lowerTags = tags.map((tag) => tag.toLowerCase()).toList();
+    final lowerRights = employeeRights.join(' ').toLowerCase();
+    final lowerResponsibilities = employeeResponsibilities.join(' ').toLowerCase();
+    final lowerGuidance = practicalGuidance.join(' ').toLowerCase();
+
+    var total = 0;
+    if (lowerTerm == normalized) {
+      total += 120;
+    } else if (lowerTerm.startsWith(normalized)) {
+      total += 70;
+    } else if (lowerTerm.contains(normalized)) {
+      total += 45;
+    }
+
+    for (final token in tokens) {
+      var tokenScore = 0;
+      if (lowerTerm.contains(token)) tokenScore += 30;
+      if (lowerTags.any((tag) => tag.contains(token))) tokenScore += 20;
+      if (lowerCategory.contains(token)) tokenScore += 15;
+      if (lowerShort.contains(token)) tokenScore += 12;
+      if (lowerDetailed.contains(token)) tokenScore += 6;
+      if (lowerExample.contains(token)) tokenScore += 4;
+      if (lowerRights.contains(token) ||
+          lowerResponsibilities.contains(token) ||
+          lowerGuidance.contains(token)) {
+        tokenScore += 3;
+      }
+
+      if (tokenScore == 0) return 0;
+      total += tokenScore;
+    }
+
+    return total;
   }
 }
 
