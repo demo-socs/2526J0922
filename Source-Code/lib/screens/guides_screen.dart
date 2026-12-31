@@ -5,6 +5,7 @@ import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
+import 'employee_rights_screen.dart';
 
 class GuidesScreen extends StatelessWidget {
   const GuidesScreen({super.key, required this.controller});
@@ -55,6 +56,59 @@ class GuidesScreen extends StatelessWidget {
             style: theme.textTheme.bodyMedium?.copyWith(
               color: scheme.onSurfaceVariant,
               height: 1.45,
+            ),
+          ),
+          const SizedBox(height: AppTokens.s12),
+          Card(
+            clipBehavior: Clip.antiAlias,
+            child: InkWell(
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => EmployeeRightsScreen(controller: controller),
+                  ),
+                );
+              },
+              child: Padding(
+                padding: const EdgeInsets.all(AppTokens.s16),
+                child: Row(
+                  children: [
+                    Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(
+                        color: AppTokens.accent.withValues(alpha: 0.14),
+                        borderRadius: BorderRadius.circular(AppTokens.r14),
+                      ),
+                      child: const Icon(
+                        Icons.verified_user_rounded,
+                        color: AppTokens.accent,
+                        size: 22,
+                      ),
+                    ),
+                    const SizedBox(width: AppTokens.s12),
+                    Expanded(
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            'Employee Rights Overview',
+                            style: theme.textTheme.titleSmall,
+                          ),
+                          const SizedBox(height: 2),
+                          Text(
+                            'Salary, working hours, leave, and workplace protections',
+                            style: theme.textTheme.bodySmall?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                        ],
+                      ),
+                    ),
+                    const Icon(Icons.chevron_right_rounded),
+                  ],
+                ),
+              ),
             ),
           ),
           const SizedBox(height: 16),

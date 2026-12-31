@@ -9,8 +9,10 @@ import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
 import 'package:workterms/screens/category_detail_screen.dart';
 import 'package:workterms/screens/dashboard_screen.dart';
+import 'package:workterms/screens/employee_rights_screen.dart';
 import 'package:workterms/screens/login_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
+import 'package:workterms/services/employee_rights_data.dart';
 import 'package:workterms/services/glossary_data.dart';
 
 void main() {
@@ -458,6 +460,50 @@ void main() {
     await tester.drag(find.byType(ListView).first, const Offset(0, -450));
     await tester.pumpAndSettle();
     expect(find.text('Related Terms'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('EmployeeRightsData covers all 4 pillars with valid term links', () {
+    final ids = GlossaryData.terms.map((t) => t.id).toSet();
+    final topicIds = EmployeeRightsData.topics.map((t) => t.id).toSet();
+    expect(
+      topicIds,
+      containsAll([
+        'salary-rights',
+        'working-hours-rights',
+        'leave-rights',
+        'workplace-rights',
+      ]),
+    );
+    for (final topic in EmployeeRightsData.topics) {
+      expect(topic.yourRights, isNotEmpty);
+      expect(topic.watchOutFor, isNotEmpty);
+      expect(topic.whatToDo, isNotEmpty);
+      for (final termId in topic.relatedTermIds) {
+        expect(ids.contains(termId), isTrue,
+            reason: '${topic.id} references unknown term $termId');
+      }
+    }
+  });
+
+  testWidgets('EmployeeRightsScreen renders cleanly on 360x800 screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: EmployeeRightsScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Employee Rights'), findsOneWidget);
+    expect(find.text('Salary & Pay Rights'), findsOneWidget);
+    expect(find.text('Your Key Rights'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }

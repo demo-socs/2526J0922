@@ -10,6 +10,7 @@ import '../widgets/progress_summary_card.dart';
 import '../widgets/welcome_banner.dart';
 import 'category_detail_screen.dart';
 import 'dashboard_screen.dart';
+import 'employee_rights_screen.dart';
 import 'login_screen.dart';
 import 'term_detail_screen.dart';
 
@@ -263,6 +264,56 @@ class HomeScreen extends StatelessWidget {
             ),
             const SizedBox(height: AppTokens.s16),
             AwarenessTipCard(tip: AwarenessTipCard.tipForToday()),
+            const SizedBox(height: AppTokens.s12),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => EmployeeRightsScreen(controller: controller),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.s16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppTokens.accent.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(AppTokens.r12),
+                        ),
+                        child: const Icon(
+                          Icons.verified_user_rounded,
+                          color: AppTokens.accent,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text('Employee Rights Guide', style: theme.textTheme.titleSmall),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Salary, working hours, leave & workplace safety',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ),
+            ),
             const SizedBox(height: AppTokens.s24),
             const _SectionHeading(
               title: 'Explore by Topic',
