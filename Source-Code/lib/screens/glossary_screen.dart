@@ -1,0 +1,275 @@
+import 'package:material_ui/material_ui.dart';
+
+import '../models/glossary_term.dart';
+import '../providers/learning_controller.dart';
+import '../widgets/term_card.dart';
+import 'term_detail_screen.dart';
+
+class GlossaryScreen extends StatefulWidget {
+  const GlossaryScreen({super.key, required this.controller});
+
+  final LearningController controller;
+
+  @override
+  State<GlossaryScreen> createState() => _GlossaryScreenState();
+}
+
+class _GlossaryScreenState extends State<GlossaryScreen> {
+  late final TextEditingController _searchController;
+
+  @override
+  void initState() {
+    super.initState();
+    _searchController = TextEditingController(text: widget.controller.searchQuery);
+  }
+
+  @override
+  void dispose() {
+    _searchController.dispose();
+    super.dispose();
+  }
+
+  Future<void> _confirmClearRecent() async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text('Clear recent searches?'),
+        content: const Text('Your saved terms and study progress will not be affected.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Clear'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      widget.controller.clearRecentSearches();
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final controller = widget.controller;
+    final theme = Theme.of(context);
+    final scheme = theme.colorScheme;
+    final results = controller.filteredTerms;
+
+    if (_searchController.text != controller.searchQuery && controller.searchQuery.isEmpty) {
+      _searchController.clear();
+    }
+
+    return Scaffold(
+      appBar: AppBar(
+        title: const Text('Glossary'),
+        actions: [
+          if (controller.selectedCategory != null ||
+              controller.filterMode != TermFilterMode.all ||
+              controller.searchQuery.isNotEmpty)
+            TextButton(
+              onPressed: () {
+                _searchController.clear();
+                controller.clearGlossaryFilters();
+              },
+              child: const Text('Reset'),
+            ),
+        ],
+      ),
+      body: Column(
+        children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
+            child: TextField(
+              controller: _searchController,
+              textInputAction: TextInputAction.search,
+              onChanged: controller.setSearchQuery,
+              onSubmitted: controller.commitSearch,
+              decoration: InputDecoration(
+                hintText: 'Search terms, rights, pay, notice…',
+                prefixIcon: const Icon(Icons.search),
+                suffixIcon: _searchController.text.isEmpty
+                    ? null
+                    : IconButton(
+                        tooltip: 'Clear search',
+                        icon: const Icon(Icons.close),
+                        onPressed: () {
+                          _searchController.clear();
+                          controller.setSearchQuery('');
+                        },
+                      ),
+              ),
+            ),
+          ),
+          if (controller.recentSearches.isNotEmpty && controller.searchQuery.isEmpty)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: controller.recentSearches
+                            .map(
+                              (query) => Padding(
+                                padding: const EdgeInsets.only(right: 8),
+                                child: ActionChip(
+                                  avatar: const Icon(Icons.history, size: 16),
+                                  label: Text(query),
+                                  onPressed: () {
+                                    _searchController.text = query;
+                                    controller.setSearchQuery(query);
+                                  },
+                                ),
+                              ),
+                            )
+                            .toList(),
+                      ),
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Clear recent searches',
+                    visualDensity: VisualDensity.compact,
+                    onPressed: _confirmClearRecent,
+                    icon: const Icon(Icons.delete_outline, size: 20),
+                  ),
+                ],
+              ),
+            ),
+          SizedBox(
+            height: 42,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: [
+                Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: FilterChip(
+                    label: const Text('All Topics'),
+                    selected: controller.selectedCategory == null,
+                    onSelected: (_) => controller.selectCategory(null),
+                  ),
+                ),
+                ...TermCategory.values.map(
+                  (category) => Padding(
+                    padding: const EdgeInsets.only(right: 8),
+                    child: FilterChip(
+                      avatar: Icon(category.icon, size: 16, color: category.color),
+                      label: Text(category.shortLabel),
+                      selected: controller.selectedCategory == category,
+                      onSelected: (selected) =>
+                          controller.selectCategory(selected ? category : null),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 8),
+          SizedBox(
+            height: 38,
+            child: ListView(
+              scrollDirection: Axis.horizontal,
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              children: TermFilterMode.values.map((mode) {
+                return Padding(
+                  padding: const EdgeInsets.only(right: 8),
+                  child: ChoiceChip(
+                    label: Text(mode.label),
+                    selected: controller.filterMode == mode,
+                    onSelected: (_) => controller.setFilterMode(mode),
+                  ),
+                );
+              }).toList(),
+            ),
+          ),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
+            child: Row(
+              children: [
+                Text(
+                  '${results.length} ${results.length == 1 ? 'term' : 'terms'} found',
+                  style: theme.textTheme.labelMedium?.copyWith(
+                    color: scheme.onSurfaceVariant,
+                    fontWeight: FontWeight.w600,
+                  ),
+                ),
+              ],
+            ),
+          ),
+          Expanded(
+            child: results.isEmpty
+                ? Center(
+                    child: Padding(
+                      padding: const EdgeInsets.all(32),
+                      child: Column(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Icon(
+                            Icons.search_off_outlined,
+                            size: 48,
+                            color: scheme.onSurfaceVariant.withValues(alpha: 0.6),
+                          ),
+                          const SizedBox(height: 12),
+                          Text(
+                            'No matching terms',
+                            style: theme.textTheme.titleMedium?.copyWith(
+                              fontWeight: FontWeight.w700,
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Text(
+                            'Try a simpler keyword or reset your filters to view the full glossary.',
+                            textAlign: TextAlign.center,
+                            style: theme.textTheme.bodyMedium?.copyWith(
+                              color: scheme.onSurfaceVariant,
+                            ),
+                          ),
+                          const SizedBox(height: 16),
+                          OutlinedButton.icon(
+                            onPressed: () {
+                              _searchController.clear();
+                              controller.clearGlossaryFilters();
+                            },
+                            icon: const Icon(Icons.refresh),
+                            label: const Text('Show all terms'),
+                          ),
+                        ],
+                      ),
+                    ),
+                  )
+                : ListView.separated(
+                    padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+                    itemCount: results.length,
+                    separatorBuilder: (_, _) => const SizedBox(height: 12),
+                    itemBuilder: (context, index) {
+                      final term = results[index];
+                      return TermCard(
+                        term: term,
+                        isSaved: controller.isSaved(term.id),
+                        isUnderstood: controller.isUnderstood(term.id),
+                        needsReview: controller.needsReview(term.id),
+                        onToggleSave: () => controller.toggleSaved(term.id),
+                        onTap: () {
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => TermDetailScreen(
+                                term: term,
+                                controller: controller,
+                              ),
+                            ),
+                          );
+                        },
+                      );
+                    },
+                  ),
+          ),
+        ],
+      ),
+    );
+  }
+}
