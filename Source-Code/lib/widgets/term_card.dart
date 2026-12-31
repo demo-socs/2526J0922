@@ -12,6 +12,7 @@ class TermCard extends StatelessWidget {
     required this.needsReview,
     required this.onTap,
     required this.onToggleSave,
+    this.highlightQuery = '',
   });
 
   final GlossaryTerm term;
@@ -20,6 +21,7 @@ class TermCard extends StatelessWidget {
   final bool needsReview;
   final VoidCallback onTap;
   final VoidCallback onToggleSave;
+  final String highlightQuery;
 
   @override
   Widget build(BuildContext context) {
@@ -53,9 +55,12 @@ class TermCard extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(
-                          term.term,
+                        _HighlightedText(
+                          text: term.term,
+                          query: highlightQuery,
                           style: theme.textTheme.titleMedium,
+                          highlightColor: scheme.primaryContainer,
+                          highlightTextColor: scheme.onPrimaryContainer,
                         ),
                         const SizedBox(height: 2),
                         Text(
@@ -79,11 +84,14 @@ class TermCard extends StatelessWidget {
                 ],
               ),
               const SizedBox(height: AppTokens.s10),
-              Text(
-                term.shortDefinition,
+              _HighlightedText(
+                text: term.shortDefinition,
+                query: highlightQuery,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
                 ),
+                highlightColor: scheme.primaryContainer,
+                highlightTextColor: scheme.onPrimaryContainer,
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
@@ -168,6 +176,80 @@ class _MiniBadge extends StatelessWidget {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _HighlightedText extends StatelessWidget {
+  const _HighlightedText({
+    required this.text,
+    required this.query,
+    required this.style,
+    required this.highlightColor,
+    required this.highlightTextColor,
+    this.maxLines,
+    this.overflow = TextOverflow.clip,
+  });
+
+  final String text;
+  final String query;
+  final TextStyle? style;
+  final Color highlightColor;
+  final Color highlightTextColor;
+  final int? maxLines;
+  final TextOverflow overflow;
+
+  @override
+  Widget build(BuildContext context) {
+    final tokens = query
+        .trim()
+        .toLowerCase()
+        .split(RegExp(r'\s+'))
+        .where((token) => token.length >= 2)
+        .toSet()
+        .toList();
+
+    if (tokens.isEmpty) {
+      return Text(
+        text,
+        style: style,
+        maxLines: maxLines,
+        overflow: overflow,
+      );
+    }
+
+    final pattern = RegExp(
+      tokens.map(RegExp.escape).join('|'),
+      caseSensitive: false,
+    );
+    final spans = <TextSpan>[];
+    var start = 0;
+
+    for (final match in pattern.allMatches(text)) {
+      if (match.start > start) {
+        spans.add(TextSpan(text: text.substring(start, match.start)));
+      }
+      spans.add(
+        TextSpan(
+          text: text.substring(match.start, match.end),
+          style: TextStyle(
+            backgroundColor: highlightColor,
+            color: highlightTextColor,
+            fontWeight: FontWeight.w700,
+          ),
+        ),
+      );
+      start = match.end;
+    }
+
+    if (start < text.length) {
+      spans.add(TextSpan(text: text.substring(start)));
+    }
+
+    return Text.rich(
+      TextSpan(style: style, children: spans),
+      maxLines: maxLines,
+      overflow: overflow,
     );
   }
 }

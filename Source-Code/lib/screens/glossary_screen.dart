@@ -17,6 +17,14 @@ class GlossaryScreen extends StatefulWidget {
 }
 
 class _GlossaryScreenState extends State<GlossaryScreen> {
+  static const List<String> _suggestedKeywords = [
+    'notice',
+    'leave',
+    'pay',
+    'safety',
+    'contract',
+  ];
+
   late final TextEditingController _searchController;
 
   @override
@@ -110,6 +118,45 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
               ),
             ),
           ),
+          if (controller.recentSearches.isEmpty && controller.searchQuery.isEmpty)
+            SizedBox(
+              height: 40,
+              child: ListView(
+                scrollDirection: Axis.horizontal,
+                padding: EdgeInsets.symmetric(horizontal: hPad),
+                children: [
+                  Center(
+                    child: Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: Text(
+                        'Try:',
+                        style: theme.textTheme.labelSmall?.copyWith(
+                          color: scheme.onSurfaceVariant,
+                        ),
+                      ),
+                    ),
+                  ),
+                  ..._suggestedKeywords.map(
+                    (keyword) => Padding(
+                      padding: const EdgeInsets.only(right: 8),
+                      child: ActionChip(
+                        avatar: const Icon(Icons.search_rounded, size: 15),
+                        label: Text(keyword),
+                        onPressed: () {
+                          _searchController.value = TextEditingValue(
+                            text: keyword,
+                            selection: TextSelection.collapsed(
+                              offset: keyword.length,
+                            ),
+                          );
+                          controller.commitSearch(keyword);
+                        },
+                      ),
+                    ),
+                  ),
+                ],
+              ),
+            ),
           if (controller.recentSearches.isNotEmpty && controller.searchQuery.isEmpty)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -235,7 +282,9 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
             child: Row(
               children: [
                 Text(
-                  '${results.length} ${results.length == 1 ? 'term' : 'terms'} found',
+                  controller.searchQuery.trim().isEmpty
+                      ? '${results.length} ${results.length == 1 ? 'term' : 'terms'} available'
+                      : '${results.length} ${results.length == 1 ? 'result' : 'results'} for "${controller.searchQuery.trim()}"',
                   style: theme.textTheme.labelMedium?.copyWith(
                     color: scheme.onSurfaceVariant,
                     fontWeight: FontWeight.w600,
@@ -293,6 +342,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                       final term = results[index];
                       return TermCard(
                         term: term,
+                        highlightQuery: controller.searchQuery,
                         isSaved: controller.isSaved(term.id),
                         isUnderstood: controller.isUnderstood(term.id),
                         needsReview: controller.needsReview(term.id),

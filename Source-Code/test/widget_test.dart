@@ -405,4 +405,23 @@ void main() {
     expect(find.text('Bookmarks'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
+
+  test('Keyword search supports multi-word queries and relevance ranking', () {
+    final controller = LearningController();
+
+    // Exact title match should rank first.
+    controller.setSearchQuery('notice period');
+    final noticeResults = controller.filteredTerms;
+    expect(noticeResults, isNotEmpty);
+    expect(noticeResults.first.id, 'notice-period');
+
+    // Multi-word query across fields finds relevant matches.
+    controller.setSearchQuery('paid vacation');
+    final vacationResults = controller.filteredTerms;
+    expect(vacationResults.any((t) => t.id == 'annual-leave'), isTrue);
+
+    // Non-matching query returns empty list cleanly.
+    controller.setSearchQuery('xyznonexistentterm');
+    expect(controller.filteredTerms, isEmpty);
+  });
 }
