@@ -97,6 +97,13 @@ abstract final class RegistrationValidators {
     return null;
   }
 
+  static String? validateLoginPassword(String? value) {
+    if ((value ?? '').isEmpty) {
+      return 'Please enter your password.';
+    }
+    return null;
+  }
+
   static String? validateConfirmPassword(String? value, String password) {
     if ((value ?? '').isEmpty) {
       return 'Please confirm your password.';

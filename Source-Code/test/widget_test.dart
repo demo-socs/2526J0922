@@ -6,6 +6,7 @@ import 'package:workterms/app.dart';
 import 'package:workterms/models/user_account.dart';
 import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
+import 'package:workterms/screens/login_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
 import 'package:workterms/services/glossary_data.dart';
 
@@ -253,5 +254,91 @@ void main() {
     );
     expect(duplicate.success, isFalse);
     expect(duplicate.message, 'An account with this email is already registered.');
+  });
+
+  test('AuthController authenticates credentials and locks out repeated failures',
+      () async {
+    final auth = AuthController();
+    await auth.load();
+
+    final created = await auth.register(
+      name: 'Arjun Patel',
+      email: 'arjun@example.com',
+      password: 'Password123',
+    );
+    expect(created.success, isTrue);
+    await auth.signOut();
+    expect(auth.isSignedIn, isFalse);
+
+    // Wrong password returns generic error message with remaining attempts.
+    final badPassword = await auth.signIn(
+      email: 'arjun@example.com',
+      password: 'WrongPassword1',
+    );
+    expect(badPassword.success, isFalse);
+    expect(badPassword.message, contains('Invalid email or password'));
+
+    // Unknown email returns same generic error message (prevents account enumeration).
+    final unknownEmail = await auth.signIn(
+      email: 'nobody@example.com',
+      password: 'WrongPassword1',
+    );
+    expect(unknownEmail.success, isFalse);
+    expect(unknownEmail.message, contains('Invalid email or password'));
+
+    // Trigger lockout after maxFailedAttempts.
+    for (var i = 2; i < AuthController.maxFailedAttempts; i++) {
+      await auth.signIn(email: 'arjun@example.com', password: 'WrongPassword1');
+    }
+    expect(auth.isLockedOut, isTrue);
+
+    final whileLocked = await auth.signIn(
+      email: 'arjun@example.com',
+      password: 'Password123',
+    );
+    expect(whileLocked.success, isFalse);
+    expect(whileLocked.message, contains('Too many failed attempts'));
+  });
+
+  testWidgets('LoginScreen validates inputs and authenticates registered user',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = AuthController();
+    await auth.load();
+    await auth.register(
+      name: 'Maya Lin',
+      email: 'maya@example.com',
+      password: 'Password99',
+    );
+    await auth.signOut();
+
+    await tester.pumpWidget(
+      MaterialApp(home: LoginScreen(authController: auth)),
+    );
+    await tester.pumpAndSettle();
+
+    // Empty submit shows validation errors.
+    await tester.tap(find.byKey(const Key('login_submit_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your email address.'), findsOneWidget);
+    expect(find.text('Please enter your password.'), findsOneWidget);
+
+    // Wrong password shows error banner.
+    await tester.enterText(find.byKey(const Key('login_email_field')), 'maya@example.com');
+    await tester.enterText(find.byKey(const Key('login_password_field')), 'WrongPass1');
+    await tester.tap(find.byKey(const Key('login_submit_button')));
+    await tester.pumpAndSettle();
+    expect(find.textContaining('Invalid email or password'), findsWidgets);
+
+    // Correct password signs in and shows success state.
+    await tester.enterText(find.byKey(const Key('login_password_field')), 'Password99');
+    await tester.tap(find.byKey(const Key('login_submit_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Signed In'), findsOneWidget);
+    expect(find.text('Maya Lin'), findsOneWidget);
   });
 }

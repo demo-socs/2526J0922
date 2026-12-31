@@ -8,7 +8,7 @@ import '../theme/app_tokens.dart';
 import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
 import '../widgets/welcome_banner.dart';
-import 'register_screen.dart';
+import 'login_screen.dart';
 import 'term_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -121,18 +121,18 @@ class HomeScreen extends StatelessWidget {
             IconButton(
               tooltip: authController!.isSignedIn
                   ? 'Account (${authController!.currentUser!.name})'
-                  : 'Register account',
+                  : 'Sign in or register',
               onPressed: () {
                 Navigator.of(context).push(
                   MaterialPageRoute(
-                    builder: (_) => RegisterScreen(authController: authController!),
+                    builder: (_) => LoginScreen(authController: authController!),
                   ),
                 );
               },
               icon: Icon(
                 authController!.isSignedIn
                     ? Icons.account_circle_rounded
-                    : Icons.person_add_alt_1_rounded,
+                    : Icons.login_rounded,
               ),
             ),
           Padding(

@@ -10,15 +10,29 @@ import '../models/user_account.dart';
 class AuthController extends ChangeNotifier {
   static const _kAccountsKey = 'wt_registered_accounts';
   static const _kCurrentEmailKey = 'wt_current_user_email';
+  static const int maxFailedAttempts = 5;
+  static const Duration lockoutDuration = Duration(seconds: 30);
 
   final Map<String, Map<String, dynamic>> _accounts = {};
   UserAccount? _currentUser;
   bool _isLoaded = false;
+  int _failedAttempts = 0;
+  DateTime? _lockoutUntil;
 
   UserAccount? get currentUser => _currentUser;
   bool get isSignedIn => _currentUser != null;
   bool get isLoaded => _isLoaded;
   int get registeredCount => _accounts.length;
+  int get failedAttempts => _failedAttempts;
+
+  bool get isLockedOut =>
+      _lockoutUntil != null && DateTime.now().isBefore(_lockoutUntil!);
+
+  int get lockoutSecondsRemaining {
+    if (_lockoutUntil == null) return 0;
+    final diff = _lockoutUntil!.difference(DateTime.now()).inSeconds;
+    return diff > 0 ? diff + 1 : 0;
+  }
 
   Future<void> load() async {
     final prefs = await SharedPreferences.getInstance();
@@ -100,11 +114,93 @@ class AuthController extends ChangeNotifier {
     );
   }
 
+  Future<AuthResult> signIn({
+    required String email,
+    required String password,
+  }) async {
+    if (isLockedOut) {
+      return AuthResult(
+        success: false,
+        message:
+            'Too many failed attempts. Please wait ${lockoutSecondsRemaining}s before trying again.',
+      );
+    }
+
+    final emailError = RegistrationValidators.validateEmail(email);
+    if (emailError != null) {
+      return AuthResult(success: false, message: emailError);
+    }
+
+    final passwordError = RegistrationValidators.validateLoginPassword(password);
+    if (passwordError != null) {
+      return AuthResult(success: false, message: passwordError);
+    }
+
+    final normalizedEmail = email.trim().toLowerCase();
+    final record = _accounts[normalizedEmail];
+    final storedDigest = record?['passwordDigest'];
+    final computedDigest = _saltedDigest(normalizedEmail, password);
+
+    final validCredentials = record != null &&
+        storedDigest is String &&
+        _constantTimeEquals(storedDigest, computedDigest);
+
+    if (!validCredentials) {
+      _failedAttempts += 1;
+      if (_failedAttempts >= maxFailedAttempts) {
+        _lockoutUntil = DateTime.now().add(lockoutDuration);
+        notifyListeners();
+        return AuthResult(
+          success: false,
+          message:
+              'Too many failed login attempts. Try again in ${lockoutDuration.inSeconds} seconds.',
+        );
+      }
+      final remaining = maxFailedAttempts - _failedAttempts;
+      notifyListeners();
+      return AuthResult(
+        success: false,
+        message:
+            'Invalid email or password. ($remaining ${remaining == 1 ? 'attempt' : 'attempts'} remaining)',
+      );
+    }
+
+    final account = UserAccount.fromJson(record);
+    if (account == null) {
+      return const AuthResult(
+        success: false,
+        message: 'Unable to load your profile. Please register again.',
+      );
+    }
+
+    _failedAttempts = 0;
+    _lockoutUntil = null;
+    _currentUser = account;
+
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.setString(_kCurrentEmailKey, normalizedEmail);
+
+    notifyListeners();
+    return AuthResult(
+      success: true,
+      message: 'Signed in successfully. Welcome back, ${account.name}!',
+    );
+  }
+
   Future<void> signOut() async {
     _currentUser = null;
     final prefs = await SharedPreferences.getInstance();
     await prefs.remove(_kCurrentEmailKey);
     notifyListeners();
+  }
+
+  bool _constantTimeEquals(String a, String b) {
+    if (a.length != b.length) return false;
+    var diff = 0;
+    for (var i = 0; i < a.length; i++) {
+      diff |= a.codeUnitAt(i) ^ b.codeUnitAt(i);
+    }
+    return diff == 0;
   }
 
   // Pure-Dart salted digest so raw passwords are never stored in SharedPreferences.
