@@ -13,6 +13,7 @@ import 'dashboard_screen.dart';
 import 'employee_responsibilities_screen.dart';
 import 'employee_rights_screen.dart';
 import 'login_screen.dart';
+import 'practical_scenarios_screen.dart';
 import 'term_detail_screen.dart';
 import 'work_agreement_screen.dart';
 
@@ -411,6 +412,60 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               'Key contract clauses, sample wording & red flags',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.s12),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) =>
+                          PracticalScenariosScreen(controller: controller),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.s16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppTokens.success.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(AppTokens.r12),
+                        ),
+                        child: const Icon(
+                          Icons.groups_rounded,
+                          color: AppTokens.success,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Practical Scenarios',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Employee & employer workplace examples',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),

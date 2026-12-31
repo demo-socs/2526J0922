@@ -12,11 +12,13 @@ import 'package:workterms/screens/dashboard_screen.dart';
 import 'package:workterms/screens/employee_responsibilities_screen.dart';
 import 'package:workterms/screens/employee_rights_screen.dart';
 import 'package:workterms/screens/login_screen.dart';
+import 'package:workterms/screens/practical_scenarios_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
 import 'package:workterms/screens/work_agreement_screen.dart';
 import 'package:workterms/services/employee_responsibilities_data.dart';
 import 'package:workterms/services/employee_rights_data.dart';
 import 'package:workterms/services/glossary_data.dart';
+import 'package:workterms/services/practical_scenarios_data.dart';
 import 'package:workterms/services/work_agreement_data.dart';
 
 void main() {
@@ -588,6 +590,46 @@ void main() {
     expect(find.text('Work Agreement Guide'), findsOneWidget);
     expect(find.text('Sample Clause'), findsOneWidget);
     expect(find.text('What It Means'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('PracticalScenariosData covers employee & employer perspectives with valid links',
+      () {
+    final ids = GlossaryData.terms.map((t) => t.id).toSet();
+    final employeeScenarios =
+        PracticalScenariosData.forPerspective(ScenarioPerspective.employee);
+    final employerScenarios =
+        PracticalScenariosData.forPerspective(ScenarioPerspective.employer);
+
+    expect(employeeScenarios.length, greaterThanOrEqualTo(4));
+    expect(employerScenarios.length, greaterThanOrEqualTo(4));
+    for (final scenario in PracticalScenariosData.scenarios) {
+      expect(ids.contains(scenario.termId), isTrue,
+          reason: '${scenario.id} references unknown term ${scenario.termId}');
+    }
+  });
+
+  testWidgets('PracticalScenariosScreen filters by perspective cleanly on 360x800',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: PracticalScenariosScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Practical Scenarios'), findsOneWidget);
+    expect(find.text('See Both Sides in Action'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.textContaining('Employer ('));
+    await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
   });
 }
