@@ -1,7 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/glossary_term.dart';
-import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 
 class TermCard extends StatelessWidget {
   const TermCard({
@@ -32,7 +32,7 @@ class TermCard extends StatelessWidget {
       child: InkWell(
         onTap: onTap,
         child: Padding(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(AppTokens.s16),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -40,30 +40,28 @@ class TermCard extends StatelessWidget {
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
                   Container(
-                    padding: const EdgeInsets.all(8),
+                    width: 40,
+                    height: 40,
                     decoration: BoxDecoration(
                       color: categoryColor.withValues(alpha: 0.12),
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(AppTokens.r12),
                     ),
-                    child: Icon(term.category.icon, size: 18, color: categoryColor),
+                    child: Icon(term.category.icon, size: 20, color: categoryColor),
                   ),
-                  const SizedBox(width: 12),
+                  const SizedBox(width: AppTokens.s12),
                   Expanded(
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Text(
                           term.term,
-                          style: theme.textTheme.titleMedium?.copyWith(
-                            fontWeight: FontWeight.w700,
-                          ),
+                          style: theme.textTheme.titleMedium,
                         ),
                         const SizedBox(height: 2),
                         Text(
                           term.category.label,
                           style: theme.textTheme.labelSmall?.copyWith(
                             color: categoryColor,
-                            fontWeight: FontWeight.w600,
                           ),
                         ),
                       ],
@@ -74,46 +72,56 @@ class TermCard extends StatelessWidget {
                     visualDensity: VisualDensity.compact,
                     onPressed: onToggleSave,
                     icon: Icon(
-                      isSaved ? Icons.bookmark : Icons.bookmark_border,
+                      isSaved ? Icons.bookmark_rounded : Icons.bookmark_border_rounded,
                       color: isSaved ? scheme.primary : scheme.onSurfaceVariant,
                     ),
                   ),
                 ],
               ),
-              const SizedBox(height: 10),
+              const SizedBox(height: AppTokens.s10),
               Text(
                 term.shortDefinition,
                 style: theme.textTheme.bodyMedium?.copyWith(
                   color: scheme.onSurfaceVariant,
-                  height: 1.4,
                 ),
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
               ),
-              const SizedBox(height: 12),
-              Wrap(
-                spacing: 8,
-                runSpacing: 6,
+              const SizedBox(height: AppTokens.s12),
+              Row(
                 children: [
-                  _MiniBadge(
-                    label: term.difficulty.label,
-                    background: scheme.surfaceContainerHighest,
-                    foreground: scheme.onSurfaceVariant,
+                  Expanded(
+                    child: Wrap(
+                      spacing: AppTokens.s8,
+                      runSpacing: 6,
+                      children: [
+                        _MiniBadge(
+                          label: term.difficulty.label,
+                          background: scheme.surfaceContainerHighest.withValues(alpha: 0.7),
+                          foreground: scheme.onSurfaceVariant,
+                        ),
+                        if (isUnderstood)
+                          _MiniBadge(
+                            icon: Icons.check_circle_rounded,
+                            label: 'Understood',
+                            background: AppTokens.success.withValues(alpha: 0.14),
+                            foreground: AppTokens.success,
+                          ),
+                        if (needsReview)
+                          _MiniBadge(
+                            icon: Icons.replay_rounded,
+                            label: 'Needs review',
+                            background: AppTokens.warning.withValues(alpha: 0.15),
+                            foreground: AppTokens.warning,
+                          ),
+                      ],
+                    ),
                   ),
-                  if (isUnderstood)
-                    _MiniBadge(
-                      icon: Icons.check_circle_outline,
-                      label: 'Understood',
-                      background: AppTheme.success.withValues(alpha: 0.14),
-                      foreground: AppTheme.success,
-                    ),
-                  if (needsReview)
-                    _MiniBadge(
-                      icon: Icons.replay_outlined,
-                      label: 'Needs review',
-                      background: AppTheme.warning.withValues(alpha: 0.16),
-                      foreground: AppTheme.warning,
-                    ),
+                  Icon(
+                    Icons.chevron_right_rounded,
+                    size: 18,
+                    color: scheme.onSurfaceVariant.withValues(alpha: 0.65),
+                  ),
                 ],
               ),
             ],
@@ -143,7 +151,7 @@ class _MiniBadge extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(
         color: background,
-        borderRadius: BorderRadius.circular(999),
+        borderRadius: BorderRadius.circular(AppTokens.pill),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
@@ -156,7 +164,6 @@ class _MiniBadge extends StatelessWidget {
             label,
             style: Theme.of(context).textTheme.labelSmall?.copyWith(
                   color: foreground,
-                  fontWeight: FontWeight.w600,
                 ),
           ),
         ],
