@@ -565,6 +565,257 @@ abstract final class GlossaryData {
       relatedTermIds: ['confidentiality-clause', 'intellectual-property', 'severance-pay'],
       tags: ['restriction', 'competitor', 'post-employment', 'clause'],
     ),
+    GlossaryTerm(
+      id: 'offer-letter',
+      term: 'Offer Letter',
+      shortDefinition:
+          'A written summary presenting the key job terms before signing the full contract.',
+      detailedExplanation:
+          'An offer letter typically confirms job title, start date, base pay, work location, and any conditions such as background checks. It is normally followed by a more detailed employment agreement.',
+      category: TermCategory.contractsAndRole,
+      difficulty: TermDifficulty.essential,
+      exampleScenario:
+          'Before resigning from her current role, Leila waits until she receives and reviews a signed written offer letter confirming her salary and start date.',
+      employeeRights: [
+        'Receive key pay, role, and start-date details in writing before starting.',
+        'Ask clarifying questions before accepting or declining.',
+      ],
+      employeeResponsibilities: [
+        'Read the full employment contract carefully alongside the offer letter.',
+        'Respond within the requested acceptance timeline.',
+      ],
+      practicalGuidance: [
+        'Do not resign from an existing job based solely on a verbal promise.',
+        'Flag any differences between the offer letter and the final agreement right away.',
+      ],
+      relatedTermIds: ['probation-period', 'scope-of-work', 'fixed-term-contract'],
+      tags: ['job offer', 'hiring', 'start date', 'onboarding'],
+    ),
+    GlossaryTerm(
+      id: 'at-will-employment',
+      term: 'At-Will Employment',
+      shortDefinition:
+          'An arrangement where either employer or employee can end work at any time for a lawful reason.',
+      detailedExplanation:
+          'Common in certain jurisdictions, at-will employment allows ending the relationship without advance notice or stated cause—except for unlawful reasons such as discrimination or retaliation.',
+      category: TermCategory.contractsAndRole,
+      difficulty: TermDifficulty.intermediate,
+      exampleScenario:
+          'Devon reads his new US-based offer and notices an "at-will" clause. He confirms that while either side may end employment, he is still protected against discriminatory dismissal.',
+      employeeRights: [
+        'Remain protected against termination based on discrimination or protected reporting.',
+        'Be paid promptly for all hours already worked if employment ends.',
+      ],
+      employeeResponsibilities: [
+        'Give courteous notice when possible to maintain professional references.',
+        'Review whether any written notice clause overrides default at-will rules.',
+      ],
+      practicalGuidance: [
+        'Ask whether severance or notice applies if the role is eliminated unexpectedly.',
+      ],
+      relatedTermIds: ['notice-period', 'equal-treatment', 'constructive-dismissal'],
+      tags: ['termination', 'employment status', 'lawful reason'],
+    ),
+    GlossaryTerm(
+      id: 'minimum-wage',
+      term: 'Minimum Wage',
+      shortDefinition:
+          'The lowest hourly, daily, or monthly pay an employer may legally offer for covered work.',
+      detailedExplanation:
+          'Minimum wage laws set a legal floor to protect workers from underpayment. Rates may vary by region, industry, age, or role classification, and cannot usually be waived by contract.',
+      category: TermCategory.payAndHours,
+      difficulty: TermDifficulty.essential,
+      exampleScenario:
+          'A part-time barista checks her city’s updated minimum wage rate at the start of the year and confirms her payslip reflects the new legal hourly floor.',
+      employeeRights: [
+        'Earn at least the statutory minimum wage for all hours worked.',
+        'Receive accurate timekeeping and itemized pay records.',
+      ],
+      employeeResponsibilities: [
+        'Track your shifts and report underpayments politely in writing.',
+        'Verify whether training shifts or trial hours are covered by local law.',
+      ],
+      practicalGuidance: [
+        'Check deductions carefully—excessive fees cannot push net pay below the statutory floor in many regions.',
+      ],
+      relatedTermIds: ['gross-vs-net-pay', 'payroll-deductions', 'overtime-pay'],
+      tags: ['wage floor', 'hourly rate', 'pay rights', 'statutory'],
+    ),
+    GlossaryTerm(
+      id: 'bonus-and-commission',
+      term: 'Bonus & Commission',
+      shortDefinition:
+          'Variable pay earned on top of base salary for meeting targets, sales, or performance goals.',
+      detailedExplanation:
+          'Agreements should clearly explain whether bonuses are discretionary (at company choice) or contractual (owed automatically once written targets are hit), plus how payouts are calculated.',
+      category: TermCategory.payAndHours,
+      difficulty: TermDifficulty.intermediate,
+      exampleScenario:
+          'A sales specialist reviews her commission plan to confirm what happens to deals she closes during her notice period before leaving the company.',
+      employeeRights: [
+        'Receive written criteria explaining how commissions or bonuses are calculated.',
+        'Be paid earned, contractual commissions accurately and on schedule.',
+      ],
+      employeeResponsibilities: [
+        'Track your own targets, sales records, and approval emails.',
+        'Review annual changes to commission plans before signing acknowledgments.',
+      ],
+      practicalGuidance: [
+        'Clarify whether you must still be employed on the payout date to receive an earned bonus.',
+      ],
+      relatedTermIds: ['gross-vs-net-pay', 'final-settlement', 'scope-of-work'],
+      tags: ['incentives', 'variable pay', 'sales', 'targets'],
+    ),
+    GlossaryTerm(
+      id: 'parental-leave',
+      term: 'Parental Leave',
+      shortDefinition:
+          'Protected time off for parents welcoming a child through birth, adoption, or fostering.',
+      detailedExplanation:
+          'Parental leave covers maternity, paternity, and shared caregiver leave. Terms clarify eligibility waiting periods, paid vs. unpaid duration, and the right to return to the same or comparable role.',
+      category: TermCategory.leaveAndTimeOff,
+      difficulty: TermDifficulty.essential,
+      exampleScenario:
+          'Omar notifies HR two months before his child’s expected arrival so both sides can plan coverage and confirm his paid paternity leave dates.',
+      employeeRights: [
+        'Take eligible parental leave without unfair treatment or dismissal.',
+        'Receive clear written confirmation of pay, benefits, and return-to-work terms.',
+      ],
+      employeeResponsibilities: [
+        'Give advance notice according to policy or local law.',
+        'Coordinate handover plans and confirm your return date before leave ends.',
+      ],
+      practicalGuidance: [
+        'Ask whether annual leave continues to accrue during parental leave.',
+      ],
+      relatedTermIds: ['annual-leave', 'sick-leave', 'equal-treatment'],
+      tags: ['maternity', 'paternity', 'family', 'caregiver'],
+    ),
+    GlossaryTerm(
+      id: 'compassionate-leave',
+      term: 'Compassionate Leave',
+      shortDefinition:
+          'Short-term leave granted during a family bereavement or serious emergency.',
+      detailedExplanation:
+          'Also called bereavement leave, this entitlement helps employees attend funerals, handle urgent family matters, and grieve without risking their employment standing.',
+      category: TermCategory.leaveAndTimeOff,
+      difficulty: TermDifficulty.essential,
+      exampleScenario:
+          'After a sudden loss in her immediate family, Anita contacts her manager and uses three days of paid compassionate leave outlined in her handbook.',
+      employeeRights: [
+        'Receive clear guidance on eligibility, paid days, and emergency notice.',
+        'Be treated with dignity and privacy during personal emergencies.',
+      ],
+      employeeResponsibilities: [
+        'Notify your manager as soon as reasonably practical.',
+        'Request extended annual or unpaid leave if more time is needed.',
+      ],
+      practicalGuidance: [
+        'Check which relatives are covered under the policy and whether travel time can be added.',
+      ],
+      relatedTermIds: ['annual-leave', 'unpaid-leave', 'sick-leave'],
+      tags: ['bereavement', 'emergency', 'family loss'],
+    ),
+    GlossaryTerm(
+      id: 'unpaid-leave',
+      term: 'Unpaid Leave',
+      shortDefinition:
+          'Approved time away from work during which no regular salary is paid.',
+      detailedExplanation:
+          'Employees may request unpaid leave for extended travel, study, or personal emergencies once paid balances are exhausted. Written approval protects your job status and return date.',
+      category: TermCategory.leaveAndTimeOff,
+      difficulty: TermDifficulty.intermediate,
+      exampleScenario:
+          'After using his annual leave, Luis asks for two extra weeks of unpaid leave to complete a family move and gets the dates and benefit rules confirmed by email.',
+      employeeRights: [
+        'Receive a clear written response confirming approved dates and return terms.',
+        'Know how health insurance and leave accrual are affected while away.',
+      ],
+      employeeResponsibilities: [
+        'Request unpaid leave well in advance whenever possible.',
+        'Confirm your exact return-to-work date and handover duties.',
+      ],
+      practicalGuidance: [
+        'Check whether unpaid leave pauses probation or service-length calculations.',
+      ],
+      relatedTermIds: ['annual-leave', 'compassionate-leave', 'working-hours'],
+      tags: ['leave of absence', 'sabbatical', 'time off'],
+    ),
+    GlossaryTerm(
+      id: 'whistleblower-protection',
+      term: 'Whistleblower Protection',
+      shortDefinition:
+          'Legal and policy safeguards for reporting serious wrongdoing, fraud, or unsafe practices.',
+      detailedExplanation:
+          'Whistleblower protections aim to stop retaliation against workers who report unlawful activity, safety dangers, or financial misconduct in good faith through approved internal or regulatory channels.',
+      category: TermCategory.rightsAndSafety,
+      difficulty: TermDifficulty.advanced,
+      exampleScenario:
+          'An accountant notices falsified safety records and reports the issue confidentially through the company’s ethics hotline, relying on anti-retaliation protections.',
+      employeeRights: [
+        'Report serious misconduct in good faith without demotion or dismissal.',
+        'Access confidential reporting channels where provided by law or policy.',
+      ],
+      employeeResponsibilities: [
+        'Act in good faith and share accurate, factual information.',
+        'Respect proper legal and confidentiality boundaries when escalating.',
+      ],
+      practicalGuidance: [
+        'Keep a clear timeline of what you reported, to whom, and any response received.',
+      ],
+      relatedTermIds: ['grievance-procedure', 'confidentiality-clause', 'health-and-safety'],
+      tags: ['ethics', 'retaliation', 'reporting', 'compliance'],
+    ),
+    GlossaryTerm(
+      id: 'constructive-dismissal',
+      term: 'Constructive Dismissal',
+      shortDefinition:
+          'When serious breaches by an employer leave an employee with no fair choice but to resign.',
+      detailedExplanation:
+          'Repeatedly withholding pay, drastically cutting agreed duties without consent, or ignoring severe harassment can sometimes amount to constructive dismissal rather than a voluntary resignation.',
+      category: TermCategory.endingEmployment,
+      difficulty: TermDifficulty.advanced,
+      exampleScenario:
+          'After formal written complaints about unpaid wages and major unagreed schedule cuts go ignored, a worker seeks legal advice before resigning to preserve potential claims.',
+      employeeRights: [
+        'Expect the employer to honor fundamental contract terms and safe treatment.',
+        'Raise formal grievances and seek independent legal advice before resigning.',
+      ],
+      employeeResponsibilities: [
+        'Document breaches clearly and usually raise the issue through internal channels first.',
+        'Avoid resigning impulsively without checking local legal thresholds.',
+      ],
+      practicalGuidance: [
+        'Because legal standards are strict, get qualified local guidance before claiming constructive dismissal.',
+      ],
+      relatedTermIds: ['grievance-procedure', 'at-will-employment', 'notice-period'],
+      tags: ['forced resignation', 'breach', 'dispute', 'exit'],
+    ),
+    GlossaryTerm(
+      id: 'non-solicitation-clause',
+      term: 'Non-Solicitation Clause',
+      shortDefinition:
+          'A post-employment rule restricting attempts to recruit former colleagues or poach clients.',
+      detailedExplanation:
+          'Usually narrower than a non-compete clause, non-solicitation allows you to work for a competitor while limiting active outreach to specific clients or team members for a set period.',
+      category: TermCategory.endingEmployment,
+      difficulty: TermDifficulty.intermediate,
+      exampleScenario:
+          'Upon joining a new agency, Zoe complies with her 6-month non-solicitation clause by not directly pitching her former employer’s active client accounts.',
+      employeeRights: [
+        'Continue working in your profession without an overly broad industry ban.',
+        'Know the exact duration and scope of any client or staff restriction.',
+      ],
+      employeeResponsibilities: [
+        'Avoid copying client contact lists or confidential data when leaving.',
+        'Respect reasonable, valid non-solicitation periods.',
+      ],
+      practicalGuidance: [
+        'Clarify whether passive updates (like posting a new job on LinkedIn) are permitted.',
+      ],
+      relatedTermIds: ['non-compete-clause', 'confidentiality-clause', 'final-settlement'],
+      tags: ['clients', 'colleagues', 'post-employment', 'restriction'],
+    ),
   ];
 
   static const List<PracticeQuestion> questions = [
