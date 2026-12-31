@@ -10,6 +10,7 @@ import '../widgets/progress_summary_card.dart';
 import '../widgets/welcome_banner.dart';
 import 'category_detail_screen.dart';
 import 'dashboard_screen.dart';
+import 'employee_responsibilities_screen.dart';
 import 'employee_rights_screen.dart';
 import 'login_screen.dart';
 import 'term_detail_screen.dart';
@@ -301,6 +302,61 @@ class HomeScreen extends StatelessWidget {
                             const SizedBox(height: 2),
                             Text(
                               'Salary, working hours, leave & workplace safety',
+                              style: theme.textTheme.bodySmall?.copyWith(
+                                color: scheme.onSurfaceVariant,
+                              ),
+                            ),
+                          ],
+                        ),
+                      ),
+                      const Icon(Icons.chevron_right_rounded),
+                    ],
+                  ),
+                ),
+              ),
+            ),
+            const SizedBox(height: AppTokens.s12),
+            Card(
+              clipBehavior: Clip.antiAlias,
+              child: InkWell(
+                onTap: () {
+                  Navigator.of(context).push(
+                    MaterialPageRoute(
+                      builder: (_) => EmployeeResponsibilitiesScreen(
+                        controller: controller,
+                      ),
+                    ),
+                  );
+                },
+                child: Padding(
+                  padding: const EdgeInsets.all(AppTokens.s16),
+                  child: Row(
+                    children: [
+                      Container(
+                        width: 42,
+                        height: 42,
+                        decoration: BoxDecoration(
+                          color: AppTokens.info.withValues(alpha: 0.14),
+                          borderRadius: BorderRadius.circular(AppTokens.r12),
+                        ),
+                        child: const Icon(
+                          Icons.handshake_rounded,
+                          color: AppTokens.info,
+                          size: 20,
+                        ),
+                      ),
+                      const SizedBox(width: AppTokens.s12),
+                      Expanded(
+                        child: Column(
+                          crossAxisAlignment: CrossAxisAlignment.start,
+                          children: [
+                            Text(
+                              'Employee Responsibilities',
+                              style: theme.textTheme.titleSmall,
+                            ),
+                            const SizedBox(height: 2),
+                            Text(
+                              'Duties, discipline, attendance & real examples',
                               style: theme.textTheme.bodySmall?.copyWith(
                                 color: scheme.onSurfaceVariant,
                               ),

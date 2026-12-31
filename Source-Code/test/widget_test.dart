@@ -9,9 +9,11 @@ import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
 import 'package:workterms/screens/category_detail_screen.dart';
 import 'package:workterms/screens/dashboard_screen.dart';
+import 'package:workterms/screens/employee_responsibilities_screen.dart';
 import 'package:workterms/screens/employee_rights_screen.dart';
 import 'package:workterms/screens/login_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
+import 'package:workterms/services/employee_responsibilities_data.dart';
 import 'package:workterms/services/employee_rights_data.dart';
 import 'package:workterms/services/glossary_data.dart';
 
@@ -504,6 +506,50 @@ void main() {
     expect(find.text('Employee Rights'), findsOneWidget);
     expect(find.text('Salary & Pay Rights'), findsOneWidget);
     expect(find.text('Your Key Rights'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('EmployeeResponsibilitiesData covers duties, discipline, attendance & valid links',
+      () {
+    final ids = GlossaryData.terms.map((t) => t.id).toSet();
+    final topicIds = EmployeeResponsibilitiesData.topics.map((t) => t.id).toSet();
+    expect(
+      topicIds,
+      containsAll([
+        'workplace-duties',
+        'discipline-and-conduct',
+        'attendance-and-punctuality',
+      ]),
+    );
+    for (final topic in EmployeeResponsibilitiesData.topics) {
+      expect(topic.expectations, isNotEmpty);
+      expect(topic.examples, isNotEmpty);
+      expect(topic.helpfulHabits, isNotEmpty);
+      for (final termId in topic.relatedTermIds) {
+        expect(ids.contains(termId), isTrue,
+            reason: '${topic.id} references unknown term $termId');
+      }
+    }
+  });
+
+  testWidgets('EmployeeResponsibilitiesScreen renders examples on 360x800 screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: EmployeeResponsibilitiesScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Employee Responsibilities'), findsOneWidget);
+    expect(find.text('Workplace Duties'), findsOneWidget);
+    expect(find.text('Real-World Examples'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
