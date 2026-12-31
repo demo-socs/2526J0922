@@ -13,9 +13,11 @@ import 'package:workterms/screens/employee_responsibilities_screen.dart';
 import 'package:workterms/screens/employee_rights_screen.dart';
 import 'package:workterms/screens/login_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
+import 'package:workterms/screens/work_agreement_screen.dart';
 import 'package:workterms/services/employee_responsibilities_data.dart';
 import 'package:workterms/services/employee_rights_data.dart';
 import 'package:workterms/services/glossary_data.dart';
+import 'package:workterms/services/work_agreement_data.dart';
 
 void main() {
   setUp(() {
@@ -550,6 +552,42 @@ void main() {
     expect(find.text('Employee Responsibilities'), findsOneWidget);
     expect(find.text('Workplace Duties'), findsOneWidget);
     expect(find.text('Real-World Examples'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
+  test('WorkAgreementData has valid clause content and related term links', () {
+    final ids = GlossaryData.terms.map((t) => t.id).toSet();
+    expect(WorkAgreementData.clauses.length, greaterThanOrEqualTo(6));
+    for (final clause in WorkAgreementData.clauses) {
+      expect(clause.sampleWording, isNotEmpty);
+      expect(clause.plainMeaning, isNotEmpty);
+      expect(clause.whatToCheck, isNotEmpty);
+      expect(clause.redFlag, isNotEmpty);
+      for (final termId in clause.relatedTermIds) {
+        expect(ids.contains(termId), isTrue,
+            reason: '${clause.id} references unknown term $termId');
+      }
+    }
+  });
+
+  testWidgets('WorkAgreementScreen renders sample clauses on 360x800 screen',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: WorkAgreementScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Work Agreement Guide'), findsOneWidget);
+    expect(find.text('Sample Clause'), findsOneWidget);
+    expect(find.text('What It Means'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 }
