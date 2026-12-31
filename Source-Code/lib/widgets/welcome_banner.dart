@@ -52,7 +52,10 @@ class WelcomeBanner extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Row(
+          Wrap(
+            spacing: AppTokens.s8,
+            runSpacing: 6,
+            crossAxisAlignment: WrapCrossAlignment.center,
             children: [
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
@@ -63,7 +66,7 @@ class WelcomeBanner extends StatelessWidget {
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Icon(
+                    const Icon(
                       Icons.waving_hand_rounded,
                       size: 14,
                       color: AppTokens.accent,
@@ -78,7 +81,6 @@ class WelcomeBanner extends StatelessWidget {
                   ],
                 ),
               ),
-              const Spacer(),
               Text(
                 'Plain-Language Guide',
                 style: theme.textTheme.labelSmall?.copyWith(

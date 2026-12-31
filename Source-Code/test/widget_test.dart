@@ -155,4 +155,33 @@ void main() {
           reason: 'Unexpected layout exception on $label tab at 360x800');
     }
   });
+
+  testWidgets('Home screen displays welcome banner, CTA, and info cards',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    await tester.pumpWidget(WorkTermsApp(controller: controller));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Welcome to WorkTerms'), findsOneWidget);
+    expect(find.text('Start Learning'), findsOneWidget);
+    expect(find.text('Quick Actions'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -450));
+    await tester.pumpAndSettle();
+    expect(find.text('Term of the Day'), findsOneWidget);
+    expect(find.text('Quick Workplace Tip'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, 450));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Start Learning'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+  });
 }

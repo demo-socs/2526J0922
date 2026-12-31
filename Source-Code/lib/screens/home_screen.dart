@@ -4,7 +4,9 @@ import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_tokens.dart';
+import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
+import '../widgets/welcome_banner.dart';
 import 'term_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
@@ -35,6 +37,40 @@ class HomeScreen extends StatelessWidget {
     final scheme = theme.colorScheme;
     final spotlight = controller.termOfTheDay;
     final hPad = AppTokens.horizontalPadding(context);
+
+    final quickActions = [
+      HomeActionItem(
+        icon: Icons.menu_book_rounded,
+        title: 'Browse Glossary',
+        subtitle: '${controller.totalTerms} plain terms',
+        color: AppTokens.brand,
+        onTap: () {
+          controller.clearGlossaryFilters();
+          onOpenGlossary();
+        },
+      ),
+      HomeActionItem(
+        icon: Icons.quiz_rounded,
+        title: 'Check Knowledge',
+        subtitle: 'Quiz & flashcards',
+        color: AppTokens.accent,
+        onTap: onOpenPractice,
+      ),
+      HomeActionItem(
+        icon: Icons.checklist_rounded,
+        title: 'Read Guides',
+        subtitle: 'Action checklists',
+        color: AppTokens.info,
+        onTap: onOpenGuides,
+      ),
+      HomeActionItem(
+        icon: Icons.bookmark_rounded,
+        title: 'Saved Items',
+        subtitle: '${controller.savedCount} bookmarked',
+        color: AppTokens.success,
+        onTap: onOpenSaved,
+      ),
+    ];
 
     return Scaffold(
       appBar: AppBar(
@@ -91,6 +127,15 @@ class HomeScreen extends StatelessWidget {
         child: ListView(
           padding: EdgeInsets.fromLTRB(hPad, AppTokens.s8, hPad, AppTokens.s28),
           children: [
+            WelcomeBanner(
+              understoodCount: controller.understoodCount,
+              totalTerms: controller.totalTerms,
+              onPrimaryAction: () {
+                controller.clearGlossaryFilters();
+                onOpenGlossary();
+              },
+            ),
+            const SizedBox(height: AppTokens.s16),
             ProgressSummaryCard(
               understoodCount: controller.understoodCount,
               totalTerms: controller.totalTerms,
@@ -99,67 +144,14 @@ class HomeScreen extends StatelessWidget {
               bestQuizPercent: controller.bestQuizPercent,
             ),
             const SizedBox(height: AppTokens.s24),
-            _SectionHeading(
-              title: 'Where to Begin',
-              subtitle: 'Pick a quick way to explore',
+            const _SectionHeading(
+              title: 'Quick Actions',
+              subtitle: 'Navigate directly to core tools',
             ),
             const SizedBox(height: AppTokens.s12),
-            LayoutBuilder(
-              builder: (context, constraints) {
-                final cardWidth = (constraints.maxWidth - AppTokens.s12) / 2;
-                return Wrap(
-                  spacing: AppTokens.s12,
-                  runSpacing: AppTokens.s12,
-                  children: [
-                    SizedBox(
-                      width: cardWidth,
-                      child: _QuickActionCard(
-                        icon: Icons.menu_book_rounded,
-                        title: 'Browse Glossary',
-                        subtitle: '${controller.totalTerms} plain terms',
-                        color: AppTokens.brand,
-                        onTap: () {
-                          controller.clearGlossaryFilters();
-                          onOpenGlossary();
-                        },
-                      ),
-                    ),
-                    SizedBox(
-                      width: cardWidth,
-                      child: _QuickActionCard(
-                        icon: Icons.quiz_rounded,
-                        title: 'Check Knowledge',
-                        subtitle: 'Quiz & flashcards',
-                        color: AppTokens.accent,
-                        onTap: onOpenPractice,
-                      ),
-                    ),
-                    SizedBox(
-                      width: cardWidth,
-                      child: _QuickActionCard(
-                        icon: Icons.checklist_rounded,
-                        title: 'Read Guides',
-                        subtitle: 'Action checklists',
-                        color: AppTokens.info,
-                        onTap: onOpenGuides,
-                      ),
-                    ),
-                    SizedBox(
-                      width: cardWidth,
-                      child: _QuickActionCard(
-                        icon: Icons.bookmark_rounded,
-                        title: 'Saved Items',
-                        subtitle: '${controller.savedCount} bookmarked',
-                        color: AppTokens.success,
-                        onTap: onOpenSaved,
-                      ),
-                    ),
-                  ],
-                );
-              },
-            ),
+            QuickAccessGrid(items: quickActions),
             const SizedBox(height: AppTokens.s24),
-            _SectionHeading(title: 'Term of the Day'),
+            const _SectionHeading(title: 'Term of the Day'),
             const SizedBox(height: AppTokens.s12),
             Card(
               clipBehavior: Clip.antiAlias,
@@ -197,17 +189,17 @@ class HomeScreen extends StatelessWidget {
                               ),
                             ),
                           ),
-                          const Spacer(),
+                          const SizedBox(width: AppTokens.s8),
                           Text(
-                            'Read term',
+                            spotlight.difficulty.label,
                             style: theme.textTheme.labelSmall?.copyWith(
-                              color: scheme.primary,
+                              color: scheme.onSurfaceVariant,
                             ),
                           ),
-                          const SizedBox(width: 2),
+                          const Spacer(),
                           Icon(
                             Icons.arrow_forward_rounded,
-                            size: 16,
+                            size: 18,
                             color: scheme.primary,
                           ),
                         ],
@@ -229,8 +221,10 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
             ),
+            const SizedBox(height: AppTokens.s16),
+            AwarenessTipCard(tip: AwarenessTipCard.tipForToday()),
             const SizedBox(height: AppTokens.s24),
-            _SectionHeading(
+            const _SectionHeading(
               title: 'Explore by Topic',
               subtitle: 'Track mastery across key agreement areas',
             ),
@@ -238,90 +232,31 @@ class HomeScreen extends StatelessWidget {
             ...TermCategory.values.map((category) {
               final total = GlossaryData.termsForCategory(category).length;
               final done = controller.understoodCountForCategory(category);
-              final progress = total == 0 ? 0.0 : done / total;
-
               return Padding(
                 padding: const EdgeInsets.only(bottom: AppTokens.s10),
-                child: Card(
-                  clipBehavior: Clip.antiAlias,
-                  child: InkWell(
-                    onTap: () {
-                      controller.selectCategory(category);
-                      controller.setFilterMode(TermFilterMode.all);
-                      onOpenGlossary();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(AppTokens.s16),
-                      child: Row(
-                        children: [
-                          Container(
-                            width: 44,
-                            height: 44,
-                            decoration: BoxDecoration(
-                              color: category.color.withValues(alpha: 0.12),
-                              borderRadius: BorderRadius.circular(AppTokens.r14),
-                            ),
-                            child: Icon(
-                              category.icon,
-                              color: category.color,
-                              size: 22,
-                            ),
-                          ),
-                          const SizedBox(width: AppTokens.s12),
-                          Expanded(
-                            child: Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Row(
-                                  children: [
-                                    Expanded(
-                                      child: Text(
-                                        category.label,
-                                        style: theme.textTheme.titleSmall,
-                                        overflow: TextOverflow.ellipsis,
-                                      ),
-                                    ),
-                                    const SizedBox(width: AppTokens.s8),
-                                    Text(
-                                      '$done/$total',
-                                      style: theme.textTheme.labelMedium?.copyWith(
-                                        color: category.color,
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                                const SizedBox(height: 3),
-                                Text(
-                                  category.description,
-                                  style: theme.textTheme.bodySmall?.copyWith(
-                                    color: scheme.onSurfaceVariant,
-                                  ),
-                                  maxLines: 2,
-                                  overflow: TextOverflow.ellipsis,
-                                ),
-                                const SizedBox(height: AppTokens.s8),
-                                ClipRRect(
-                                  borderRadius: BorderRadius.circular(AppTokens.pill),
-                                  child: LinearProgressIndicator(
-                                    value: progress,
-                                    minHeight: 5,
-                                    backgroundColor:
-                                        category.color.withValues(alpha: 0.12),
-                                    valueColor: AlwaysStoppedAnimation<Color>(
-                                      category.color,
-                                    ),
-                                  ),
-                                ),
-                              ],
-                            ),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ),
+                child: TopicProgressTile(
+                  category: category,
+                  done: done,
+                  total: total,
+                  onTap: () {
+                    controller.selectCategory(category);
+                    controller.setFilterMode(TermFilterMode.all);
+                    onOpenGlossary();
+                  },
                 ),
               );
             }),
+            const SizedBox(height: AppTokens.s8),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: AppTokens.s8),
+              child: Text(
+                'Educational awareness resource only — always verify local labor laws or seek qualified advice for specific disputes.',
+                textAlign: TextAlign.center,
+                style: theme.textTheme.labelSmall?.copyWith(
+                  color: scheme.onSurfaceVariant.withValues(alpha: 0.8),
+                ),
+              ),
+            ),
           ],
         ),
       ),
@@ -352,66 +287,6 @@ class _SectionHeading extends StatelessWidget {
           ),
         ],
       ],
-    );
-  }
-}
-
-class _QuickActionCard extends StatelessWidget {
-  const _QuickActionCard({
-    required this.icon,
-    required this.title,
-    required this.subtitle,
-    required this.color,
-    required this.onTap,
-  });
-
-  final IconData icon;
-  final String title;
-  final String subtitle;
-  final Color color;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    return Card(
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onTap,
-        child: Padding(
-          padding: const EdgeInsets.all(AppTokens.s16),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(
-                  color: color.withValues(alpha: 0.13),
-                  borderRadius: BorderRadius.circular(AppTokens.r12),
-                ),
-                child: Icon(icon, color: color, size: 20),
-              ),
-              const SizedBox(height: AppTokens.s12),
-              Text(
-                title,
-                style: theme.textTheme.titleSmall,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-              const SizedBox(height: 2),
-              Text(
-                subtitle,
-                style: theme.textTheme.bodySmall?.copyWith(
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-              ),
-            ],
-          ),
-        ),
-      ),
     );
   }
 }
