@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
+import '../services/glossary_data.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/term_card.dart';
 import 'term_detail_screen.dart';
@@ -159,7 +160,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                 Padding(
                   padding: const EdgeInsets.only(right: 8),
                   child: FilterChip(
-                    label: const Text('All Topics'),
+                    label: Text('All Topics (${GlossaryData.terms.length})'),
                     selected: controller.selectedCategory == null,
                     onSelected: (_) => controller.selectCategory(null),
                   ),
@@ -169,7 +170,9 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                     padding: const EdgeInsets.only(right: 8),
                     child: FilterChip(
                       avatar: Icon(category.icon, size: 16, color: category.color),
-                      label: Text(category.shortLabel),
+                      label: Text(
+                        '${category.shortLabel} (${GlossaryData.termsForCategory(category).length})',
+                      ),
                       selected: controller.selectedCategory == category,
                       onSelected: (selected) =>
                           controller.selectCategory(selected ? category : null),
@@ -197,6 +200,36 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
               }).toList(),
             ),
           ),
+          if (controller.selectedCategory != null)
+            Padding(
+              padding: EdgeInsets.fromLTRB(hPad, 8, hPad, 0),
+              child: Container(
+                width: double.infinity,
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+                decoration: BoxDecoration(
+                  color: controller.selectedCategory!.color.withValues(alpha: 0.1),
+                  borderRadius: BorderRadius.circular(AppTokens.r12),
+                ),
+                child: Row(
+                  children: [
+                    Icon(
+                      controller.selectedCategory!.icon,
+                      size: 16,
+                      color: controller.selectedCategory!.color,
+                    ),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text(
+                        controller.selectedCategory!.description,
+                        style: theme.textTheme.bodySmall?.copyWith(
+                          color: scheme.onSurface,
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 10, 16, 6),
             child: Row(

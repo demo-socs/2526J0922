@@ -18,8 +18,16 @@ void main() {
 
   test('Glossary dataset has valid related term links and questions', () {
     final ids = GlossaryData.terms.map((t) => t.id).toSet();
-    expect(GlossaryData.terms.length, greaterThanOrEqualTo(18));
+    expect(GlossaryData.terms.length, greaterThanOrEqualTo(30));
     expect(GlossaryData.questions.length, greaterThanOrEqualTo(10));
+
+    for (final category in GlossaryData.terms.map((t) => t.category).toSet()) {
+      expect(
+        GlossaryData.termsForCategory(category).length,
+        greaterThanOrEqualTo(6),
+        reason: 'Category ${category.label} should have at least 6 organized terms',
+      );
+    }
 
     for (final term in GlossaryData.terms) {
       for (final relId in term.relatedTermIds) {
