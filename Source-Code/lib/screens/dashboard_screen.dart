@@ -8,6 +8,7 @@ import '../theme/app_tokens.dart';
 import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
 import '../widgets/term_card.dart';
+import 'bookmarks_screen.dart';
 import 'category_detail_screen.dart';
 import 'login_screen.dart';
 import 'term_detail_screen.dart';
@@ -281,11 +282,17 @@ class DashboardScreen extends StatelessWidget {
                     Expanded(
                       child: Text('Bookmarks', style: theme.textTheme.titleMedium),
                     ),
-                    if (bookmarks.isNotEmpty && onOpenSaved != null)
+                    if (bookmarks.isNotEmpty)
                       TextButton(
                         onPressed: () {
-                          Navigator.of(context).pop();
-                          onOpenSaved!();
+                          Navigator.of(context).push(
+                            MaterialPageRoute(
+                              builder: (_) => BookmarksScreen(
+                                controller: controller,
+                                onBrowseGlossary: onOpenGlossary,
+                              ),
+                            ),
+                          );
                         },
                         child: Text('View all (${bookmarks.length})'),
                       ),

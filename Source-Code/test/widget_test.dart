@@ -7,6 +7,7 @@ import 'package:workterms/models/glossary_term.dart';
 import 'package:workterms/models/user_account.dart';
 import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
+import 'package:workterms/screens/bookmarks_screen.dart';
 import 'package:workterms/screens/category_detail_screen.dart';
 import 'package:workterms/screens/dashboard_screen.dart';
 import 'package:workterms/screens/employee_responsibilities_screen.dart';
@@ -631,5 +632,60 @@ void main() {
     await tester.tap(find.textContaining('Employer ('));
     await tester.pumpAndSettle();
     expect(tester.takeException(), isNull);
+  });
+
+  test('Controller bookmark helpers filter by category, remove, and clear all',
+      () async {
+    final controller = LearningController();
+    await controller.load();
+
+    await controller.addBookmark('probation-period');
+    await controller.addBookmark('annual-leave');
+    await controller.addBookmark('does-not-exist');
+
+    expect(controller.savedCount, 2);
+    expect(controller.savedCountForCategory(TermCategory.contractsAndRole), 1);
+    expect(
+      controller
+          .bookmarkedTermsForCategory(TermCategory.leaveAndTimeOff)
+          .map((t) => t.id),
+      ['annual-leave'],
+    );
+
+    await controller.removeBookmark('annual-leave');
+    expect(controller.savedCount, 1);
+
+    await controller.clearAllBookmarks();
+    expect(controller.savedCount, 0);
+  });
+
+  testWidgets('BookmarksScreen displays saved terms, supports undo, and fits 360x800',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+    await controller.addBookmark('probation-period');
+
+    await tester.pumpWidget(
+      MaterialApp(home: BookmarksScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(find.text('Probation Period'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.tap(find.byTooltip('Remove bookmark').first);
+    await tester.pumpAndSettle();
+    expect(find.text('No bookmarks yet'), findsOneWidget);
+    expect(find.text('Undo'), findsOneWidget);
+
+    await tester.tap(find.text('Undo'));
+    await tester.pumpAndSettle();
+    expect(find.text('Probation Period'), findsOneWidget);
   });
 }
