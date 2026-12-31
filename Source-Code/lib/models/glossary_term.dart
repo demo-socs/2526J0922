@@ -2,37 +2,72 @@ import 'package:material_ui/material_ui.dart';
 
 enum TermCategory {
   contractsAndRole(
-    label: 'Contracts & Role',
+    label: 'Contracts',
     shortLabel: 'Contracts',
-    description: 'Core agreement types, job scope, and probation terms.',
+    description: 'Offer letters, fixed-term agreements, job scope, and probation clauses.',
+    overview:
+        'Work contracts define the foundation of your role—start date, duties, probation period, and whether you are classified as an employee or independent contractor.',
+    keyPoints: [
+      'Always read the written agreement alongside your offer letter before signing.',
+      'Check probation duration, review milestones, and renewal terms.',
+      'Verify whether your role classification matches your actual day-to-day control.',
+    ],
     icon: Icons.description_outlined,
     colorValue: 0xFF0F6B78,
   ),
   payAndHours(
-    label: 'Pay & Hours',
-    shortLabel: 'Pay & Hours',
-    description: 'Compensation structure, overtime, deductions, and schedules.',
+    label: 'Salary & Pay',
+    shortLabel: 'Salary',
+    description: 'Gross vs. net pay, minimum wage, overtime, deductions, and bonuses.',
+    overview:
+        'Salary and working-hour terms explain how you are compensated, what deductions are lawful, and how extra hours, bonuses, and commissions are calculated and paid.',
+    keyPoints: [
+      'Budget living costs using net (take-home) pay rather than gross salary.',
+      'Review every itemized payslip and ask about unfamiliar deductions in writing.',
+      'Confirm overtime eligibility and approval rules before working extra hours.',
+    ],
     icon: Icons.payments_outlined,
     colorValue: 0xFF2D7D5F,
   ),
   leaveAndTimeOff(
     label: 'Leave & Time Off',
     shortLabel: 'Leave',
-    description: 'Annual leave, sick days, public holidays, and parental leave.',
+    description: 'Annual, sick, parental, compassionate, unpaid leave, and public holidays.',
+    overview:
+        'Leave clauses protect your rest, health, and family responsibilities. They specify how days accrue, how to notify your manager, and what happens to unused balances.',
+    keyPoints: [
+      'Know how paid leave accrues each month and whether unused days roll over.',
+      'Follow agreed notice steps for sick, parental, and compassionate leave.',
+      'Get written confirmation of approved dates and return terms for unpaid leave.',
+    ],
     icon: Icons.event_available_outlined,
     colorValue: 0xFF5B5FC7,
   ),
   rightsAndSafety(
     label: 'Rights & Safety',
     shortLabel: 'Rights',
-    description: 'Workplace safety, privacy, equal treatment, and grievance paths.',
+    description: 'Safe workplaces, equal treatment, grievances, NDA, IP, and whistleblowing.',
+    overview:
+        'Workplace rights safeguard your dignity, safety, and fair treatment—while confidentiality, IP, and ethics policies clarify responsibilities you share with your employer.',
+    keyPoints: [
+      'Report unsafe conditions, harassment, or serious wrongdoing through documented channels.',
+      'Keep objective records of dates, messages, and written outcomes when raising concerns.',
+      'Separate personal side projects from company time, devices, and confidential data.',
+    ],
     icon: Icons.verified_user_outlined,
     colorValue: 0xFFC05621,
   ),
   endingEmployment(
-    label: 'Ending Employment',
-    shortLabel: 'Ending',
-    description: 'Notice periods, termination, severance, and final settlements.',
+    label: 'Employment & Exit',
+    shortLabel: 'Employment',
+    description: 'Notice periods, severance, final settlement, and post-employment clauses.',
+    overview:
+        'Ending-employment terms govern how either side concludes the work relationship fairly—covering notice timing, severance, final payouts, and post-exit restrictions.',
+    keyPoints: [
+      'Submit notice in writing to establish a clear start and end date.',
+      'Save personal copies of payslips, contracts, and reviews before leaving.',
+      'Review separation agreements, non-compete, and non-solicitation rules carefully.',
+    ],
     icon: Icons.handshake_outlined,
     colorValue: 0xFF9B2C2C,
   );
@@ -41,6 +76,8 @@ enum TermCategory {
     required this.label,
     required this.shortLabel,
     required this.description,
+    required this.overview,
+    required this.keyPoints,
     required this.icon,
     required this.colorValue,
   });
@@ -48,6 +85,8 @@ enum TermCategory {
   final String label;
   final String shortLabel;
   final String description;
+  final String overview;
+  final List<String> keyPoints;
   final IconData icon;
   final int colorValue;
 
