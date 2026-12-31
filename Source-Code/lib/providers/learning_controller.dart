@@ -48,6 +48,19 @@ class LearningController extends ChangeNotifier {
   List<GlossaryTerm> get bookmarkedTerms =>
       GlossaryData.terms.where((t) => _savedTermIds.contains(t.id)).toList();
 
+  List<GlossaryTerm> bookmarkedTermsForCategory(TermCategory? category) {
+    return GlossaryData.terms.where((t) {
+      if (!_savedTermIds.contains(t.id)) return false;
+      return category == null || t.category == category;
+    }).toList();
+  }
+
+  int savedCountForCategory(TermCategory category) {
+    return GlossaryData.terms
+        .where((t) => t.category == category && _savedTermIds.contains(t.id))
+        .length;
+  }
+
   int get totalChecklistItems =>
       GlossaryData.guides.fold<int>(0, (sum, g) => sum + g.items.length);
 
@@ -222,6 +235,28 @@ class LearningController extends ChangeNotifier {
     if (!_savedTermIds.add(termId)) {
       _savedTermIds.remove(termId);
     }
+    notifyListeners();
+    await _persistSets();
+  }
+
+  Future<void> removeBookmark(String termId) async {
+    if (_savedTermIds.remove(termId)) {
+      notifyListeners();
+      await _persistSets();
+    }
+  }
+
+  Future<void> addBookmark(String termId) async {
+    if (GlossaryData.findById(termId) == null) return;
+    if (_savedTermIds.add(termId)) {
+      notifyListeners();
+      await _persistSets();
+    }
+  }
+
+  Future<void> clearAllBookmarks() async {
+    if (_savedTermIds.isEmpty) return;
+    _savedTermIds.clear();
     notifyListeners();
     await _persistSets();
   }
