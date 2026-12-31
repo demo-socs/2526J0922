@@ -58,24 +58,29 @@ class LearningController extends ChangeNotifier {
 
   Future<void> load() async {
     final snapshot = await _storage.load();
+    final validTermIds = GlossaryData.terms.map((t) => t.id).toSet();
+    final validChecklistIds = GlossaryData.guides
+        .expand((guide) => guide.items.map((item) => item.id))
+        .toSet();
+
     _savedTermIds
       ..clear()
-      ..addAll(snapshot.savedTermIds);
+      ..addAll(snapshot.savedTermIds.where(validTermIds.contains));
     _understoodTermIds
       ..clear()
-      ..addAll(snapshot.understoodTermIds);
+      ..addAll(snapshot.understoodTermIds.where(validTermIds.contains));
     _reviewTermIds
       ..clear()
-      ..addAll(snapshot.reviewTermIds);
+      ..addAll(snapshot.reviewTermIds.where(validTermIds.contains));
     _completedChecklistIds
       ..clear()
-      ..addAll(snapshot.completedChecklistIds);
+      ..addAll(snapshot.completedChecklistIds.where(validChecklistIds.contains));
     _recentSearches
       ..clear()
       ..addAll(snapshot.recentSearches);
-    _bestQuizPercent = snapshot.bestQuizPercent;
-    _lastQuizPercent = snapshot.lastQuizPercent;
-    _quizAttempts = snapshot.quizAttempts;
+    _bestQuizPercent = snapshot.bestQuizPercent.clamp(0, 100);
+    _lastQuizPercent = snapshot.lastQuizPercent.clamp(0, 100);
+    _quizAttempts = snapshot.quizAttempts < 0 ? 0 : snapshot.quizAttempts;
     _themeMode = snapshot.themeMode;
     _isLoaded = true;
     notifyListeners();
@@ -201,6 +206,16 @@ class LearningController extends ChangeNotifier {
     }
     notifyListeners();
     await _persistSets();
+  }
+
+  Future<void> resetGuideChecklist(StudyGuide guide) async {
+    final guideItemIds = guide.items.map((item) => item.id).toSet();
+    final before = _completedChecklistIds.length;
+    _completedChecklistIds.removeAll(guideItemIds);
+    if (_completedChecklistIds.length != before) {
+      notifyListeners();
+      await _persistSets();
+    }
   }
 
   Future<void> recordQuizResult({required int correct, required int total}) async {

@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_theme.dart';
@@ -8,6 +9,29 @@ class GuidesScreen extends StatelessWidget {
   const GuidesScreen({super.key, required this.controller});
 
   final LearningController controller;
+
+  Future<void> _confirmResetGuide(BuildContext context, StudyGuide guide) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: Text('Reset "${guide.title}"?'),
+        content: const Text('This clears all checked items in this guide so you can reuse it.'),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(false),
+            child: const Text('Cancel'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.of(context).pop(true),
+            child: const Text('Reset'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed == true) {
+      await controller.resetGuideChecklist(guide);
+    }
+  }
 
   @override
   Widget build(BuildContext context) {
@@ -138,6 +162,17 @@ class GuidesScreen extends StatelessWidget {
                         ],
                       ),
                     ),
+                    if (done > 0) ...[
+                      const SizedBox(height: 8),
+                      Align(
+                        alignment: Alignment.centerRight,
+                        child: TextButton.icon(
+                          onPressed: () => _confirmResetGuide(context, guide),
+                          icon: const Icon(Icons.restart_alt, size: 18),
+                          label: const Text('Reset checklist'),
+                        ),
+                      ),
+                    ],
                   ],
                 ),
               ),

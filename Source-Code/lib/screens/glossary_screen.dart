@@ -121,8 +121,13 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                                   avatar: const Icon(Icons.history, size: 16),
                                   label: Text(query),
                                   onPressed: () {
-                                    _searchController.text = query;
-                                    controller.setSearchQuery(query);
+                                    _searchController.value = TextEditingValue(
+                                      text: query,
+                                      selection: TextSelection.collapsed(
+                                        offset: query.length,
+                                      ),
+                                    );
+                                    controller.commitSearch(query);
                                   },
                                 ),
                               ),

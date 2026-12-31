@@ -1,3 +1,4 @@
+import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../models/glossary_term.dart';
@@ -31,8 +32,25 @@ class _PracticeScreenState extends State<PracticeScreen> {
   final List<String> _missedTermIds = [];
 
   // Flashcard state
+  TermFilterMode _flashcardFilter = TermFilterMode.all;
   int _cardIndex = 0;
   bool _showBack = false;
+
+  Future<void> _copyQuizSummary(int correct, int total, int percent, List<GlossaryTerm> missed) async {
+    final buffer = StringBuffer()
+      ..writeln('WorkTerms Quiz Summary')
+      ..writeln('Score: $correct/$total ($percent%)');
+    if (missed.isNotEmpty) {
+      buffer.writeln('Terms to revisit: ${missed.map((t) => t.term).join(', ')}');
+    } else {
+      buffer.writeln('Terms to revisit: None');
+    }
+    await Clipboard.setData(ClipboardData(text: buffer.toString()));
+    if (!mounted) return;
+    ScaffoldMessenger.of(context).showSnackBar(
+      const SnackBar(content: Text('Quiz summary copied to clipboard')),
+    );
+  }
 
   void _startQuiz({bool reviewOnly = false}) {
     List<PracticeQuestion> pool;
@@ -513,6 +531,13 @@ class _PracticeScreenState extends State<PracticeScreen> {
           label: const Text('Try Again'),
         ),
         const SizedBox(height: 10),
+        OutlinedButton.icon(
+          onPressed: () => _copyQuizSummary(_correctCount, total, percent, missedTerms),
+          style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
+          icon: const Icon(Icons.copy_outlined),
+          label: const Text('Copy Summary'),
+        ),
+        const SizedBox(height: 10),
         OutlinedButton(
           onPressed: _exitQuiz,
           style: OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(vertical: 14)),
@@ -523,16 +548,68 @@ class _PracticeScreenState extends State<PracticeScreen> {
   }
 
   Widget _buildFlashcards(ThemeData theme) {
-    final terms = GlossaryData.terms;
-    final term = terms[_cardIndex % terms.length];
     final controller = widget.controller;
+    final terms = switch (_flashcardFilter) {
+      TermFilterMode.saved => controller.termsForSavedView(TermFilterMode.saved),
+      TermFilterMode.needsReview =>
+        controller.termsForSavedView(TermFilterMode.needsReview),
+      _ => GlossaryData.terms,
+    };
+
+    if (terms.isEmpty) {
+      return Padding(
+        padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
+        child: Column(
+          children: [
+            _buildFlashcardFilterBar(),
+            Expanded(
+              child: Center(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Icon(
+                      Icons.style_outlined,
+                      size: 48,
+                      color: theme.colorScheme.onSurfaceVariant.withValues(alpha: 0.6),
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      _flashcardFilter == TermFilterMode.saved
+                          ? 'No saved flashcards yet'
+                          : 'No terms marked for review',
+                      style: theme.textTheme.titleMedium?.copyWith(
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 12),
+                    OutlinedButton(
+                      onPressed: () => setState(() {
+                        _flashcardFilter = TermFilterMode.all;
+                        _cardIndex = 0;
+                        _showBack = false;
+                      }),
+                      child: const Text('Show all terms'),
+                    ),
+                  ],
+                ),
+              ),
+            ),
+          ],
+        ),
+      );
+    }
+
+    final safeIndex = _cardIndex % terms.length;
+    final term = terms[safeIndex];
 
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 4, 16, 24),
       child: Column(
         children: [
+          _buildFlashcardFilterBar(),
+          const SizedBox(height: 8),
           Text(
-            'Card ${(_cardIndex % terms.length) + 1} of ${terms.length}  •  Tap card to flip',
+            'Card ${safeIndex + 1} of ${terms.length}  •  Tap card to flip',
             style: theme.textTheme.labelMedium?.copyWith(
               color: theme.colorScheme.onSurfaceVariant,
             ),
@@ -655,6 +732,33 @@ class _PracticeScreenState extends State<PracticeScreen> {
             ],
           ),
         ],
+      ),
+    );
+  }
+
+  Widget _buildFlashcardFilterBar() {
+    final modes = [
+      (TermFilterMode.all, 'All (${GlossaryData.terms.length})'),
+      (TermFilterMode.saved, 'Saved (${widget.controller.savedCount})'),
+      (TermFilterMode.needsReview, 'Review (${widget.controller.reviewCount})'),
+    ];
+    return SingleChildScrollView(
+      scrollDirection: Axis.horizontal,
+      child: Row(
+        children: modes.map((entry) {
+          return Padding(
+            padding: const EdgeInsets.only(right: 8),
+            child: ChoiceChip(
+              label: Text(entry.$2),
+              selected: _flashcardFilter == entry.$1,
+              onSelected: (_) => setState(() {
+                _flashcardFilter = entry.$1;
+                _cardIndex = 0;
+                _showBack = false;
+              }),
+            ),
+          );
+        }).toList(),
       ),
     );
   }

@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
+import '../services/glossary_data.dart';
 import '../widgets/term_card.dart';
 import 'term_detail_screen.dart';
 
@@ -30,6 +31,9 @@ class _SavedScreenState extends State<SavedScreen> {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
     final items = controller.termsForSavedView(_tab);
+    final hasMatchingQuestions = GlossaryData.questionsForTermIds(
+      items.map((t) => t.id).toSet(),
+    ).isNotEmpty;
 
     return Scaffold(
       appBar: AppBar(
@@ -58,6 +62,18 @@ class _SavedScreenState extends State<SavedScreen> {
               onSelectionChanged: (set) => setState(() => _tab = set.first),
             ),
           ),
+          if (items.isNotEmpty && hasMatchingQuestions)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
+              child: Align(
+                alignment: Alignment.centerRight,
+                child: TextButton.icon(
+                  onPressed: widget.onStartPractice,
+                  icon: const Icon(Icons.quiz_outlined, size: 18),
+                  label: const Text('Practice items'),
+                ),
+              ),
+            ),
           Expanded(
             child: items.isEmpty
                 ? Center(

@@ -92,4 +92,44 @@ void main() {
 
     expect(find.text('Correct!'), findsOneWidget);
   });
+
+  test('Controller sanitizes stale persisted IDs and clamps quiz stats', () async {
+    SharedPreferences.setMockInitialValues({
+      'wt_saved_terms': ['probation-period', 'removed-old-term'],
+      'wt_understood_terms': ['annual-leave', 'ghost-term'],
+      'wt_review_terms': ['nonexistent'],
+      'wt_completed_checklist': ['bys-1', 'legacy-item'],
+      'wt_best_quiz_percent': 140,
+      'wt_last_quiz_percent': -10,
+      'wt_quiz_attempts': -2,
+    });
+
+    final controller = LearningController();
+    await controller.load();
+
+    expect(controller.savedTermIds, {'probation-period'});
+    expect(controller.understoodTermIds, {'annual-leave'});
+    expect(controller.reviewTermIds, isEmpty);
+    expect(controller.completedChecklistIds, {'bys-1'});
+    expect(controller.bestQuizPercent, 100);
+    expect(controller.lastQuizPercent, 0);
+    expect(controller.quizAttempts, 0);
+  });
+
+  test('Controller resets only the selected guide checklist', () async {
+    final controller = LearningController();
+    await controller.load();
+
+    final firstGuide = GlossaryData.guides.first;
+    final secondGuide = GlossaryData.guides[1];
+
+    await controller.toggleChecklistItem(firstGuide.items.first.id);
+    await controller.toggleChecklistItem(secondGuide.items.first.id);
+    expect(controller.checklistDoneForGuide(firstGuide), 1);
+    expect(controller.checklistDoneForGuide(secondGuide), 1);
+
+    await controller.resetGuideChecklist(firstGuide);
+    expect(controller.checklistDoneForGuide(firstGuide), 0);
+    expect(controller.checklistDoneForGuide(secondGuide), 1);
+  });
 }
