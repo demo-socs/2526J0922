@@ -2,6 +2,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/term_card.dart';
 import 'term_detail_screen.dart';
 
@@ -63,8 +64,11 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
       _searchController.clear();
     }
 
+    final hPad = AppTokens.horizontalPadding(context);
+
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: hPad,
         title: const Text('Glossary'),
         actions: [
           if (controller.selectedCategory != null ||
@@ -79,7 +83,8 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
             ),
         ],
       ),
-      body: Column(
+      body: ResponsiveContent(
+        child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(16, 4, 16, 10),
@@ -274,6 +279,7 @@ class _GlossaryScreenState extends State<GlossaryScreen> {
                   ),
           ),
         ],
+        ),
       ),
     );
   }

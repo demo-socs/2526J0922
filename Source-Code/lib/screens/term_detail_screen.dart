@@ -4,6 +4,7 @@ import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 
 class TermDetailScreen extends StatelessWidget {
   const TermDetailScreen({
@@ -44,9 +45,15 @@ class TermDetailScreen extends StatelessWidget {
               ),
             ],
           ),
-          body: ListView(
-            padding: const EdgeInsets.fromLTRB(16, 8, 16, 32),
-            children: [
+          body: ResponsiveContent(
+            child: ListView(
+              padding: EdgeInsets.fromLTRB(
+                AppTokens.horizontalPadding(context),
+                AppTokens.s8,
+                AppTokens.horizontalPadding(context),
+                AppTokens.s28,
+              ),
+              children: [
               Container(
                 padding: const EdgeInsets.all(20),
                 decoration: BoxDecoration(
@@ -104,19 +111,24 @@ class TermDetailScreen extends StatelessWidget {
               const SizedBox(height: 14),
               Row(
                 children: [
-                  Expanded(
+                    Expanded(
                     child: FilledButton.tonalIcon(
                       onPressed: () => controller.markUnderstood(term.id),
                       style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
                         backgroundColor: isUnderstood
                             ? AppTheme.success.withValues(alpha: 0.18)
                             : null,
                         foregroundColor: isUnderstood ? AppTheme.success : null,
                       ),
                       icon: Icon(
-                        isUnderstood ? Icons.check_circle : Icons.check_circle_outline,
+                        isUnderstood ? Icons.check_circle_rounded : Icons.check_circle_outline_rounded,
+                        size: 18,
                       ),
-                      label: Text(isUnderstood ? 'Understood' : 'Mark Understood'),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(isUnderstood ? 'Understood' : 'Mark Understood'),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -124,15 +136,20 @@ class TermDetailScreen extends StatelessWidget {
                     child: FilledButton.tonalIcon(
                       onPressed: () => controller.markNeedsReview(term.id),
                       style: FilledButton.styleFrom(
+                        minimumSize: const Size(0, 48),
                         backgroundColor: needsReview
                             ? AppTheme.warning.withValues(alpha: 0.2)
                             : null,
                         foregroundColor: needsReview ? AppTheme.warning : null,
                       ),
                       icon: Icon(
-                        needsReview ? Icons.replay : Icons.replay_outlined,
+                        needsReview ? Icons.replay_rounded : Icons.replay_outlined,
+                        size: 18,
                       ),
-                      label: Text(needsReview ? 'In Review' : 'Needs Review'),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text(needsReview ? 'In Review' : 'Needs Review'),
+                      ),
                     ),
                   ),
                 ],
@@ -207,6 +224,7 @@ class TermDetailScreen extends StatelessWidget {
                 ),
               ],
             ],
+            ),
           ),
         );
       },

@@ -5,6 +5,7 @@ import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 import 'term_detail_screen.dart';
 
 enum _PracticeMode { quiz, flashcards }
@@ -116,48 +117,58 @@ class _PracticeScreenState extends State<PracticeScreen> {
   @override
   Widget build(BuildContext context) {
     final theme = Theme.of(context);
+    final hPad = AppTokens.horizontalPadding(context);
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: hPad,
         title: const Text('Practice'),
         actions: [
           if (_quizActive && !_quizFinished)
             TextButton(onPressed: _exitQuiz, child: const Text('Exit')),
         ],
       ),
-      body: Column(
-        children: [
-          if (!_quizActive)
-            Padding(
-              padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-              child: SegmentedButton<_PracticeMode>(
-                segments: const [
-                  ButtonSegment(
-                    value: _PracticeMode.quiz,
-                    icon: Icon(Icons.quiz_outlined),
-                    label: Text('Scenario Quiz'),
-                  ),
-                  ButtonSegment(
-                    value: _PracticeMode.flashcards,
-                    icon: Icon(Icons.style_outlined),
-                    label: Text('Flashcards'),
-                  ),
-                ],
-                selected: {_mode},
-                onSelectionChanged: (set) {
-                  setState(() {
-                    _mode = set.first;
-                  });
-                },
+      body: ResponsiveContent(
+        child: Column(
+          children: [
+            if (!_quizActive)
+              Padding(
+                padding: EdgeInsets.fromLTRB(hPad, AppTokens.s4, hPad, AppTokens.s12),
+                child: SegmentedButton<_PracticeMode>(
+                  segments: const [
+                    ButtonSegment(
+                      value: _PracticeMode.quiz,
+                      icon: Icon(Icons.quiz_rounded, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Scenario Quiz'),
+                      ),
+                    ),
+                    ButtonSegment(
+                      value: _PracticeMode.flashcards,
+                      icon: Icon(Icons.style_rounded, size: 18),
+                      label: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        child: Text('Flashcards'),
+                      ),
+                    ),
+                  ],
+                  selected: {_mode},
+                  onSelectionChanged: (set) {
+                    setState(() {
+                      _mode = set.first;
+                    });
+                  },
+                ),
               ),
+            Expanded(
+              child: _quizActive
+                  ? (_quizFinished ? _buildQuizResult(theme) : _buildQuizQuestion(theme))
+                  : (_mode == _PracticeMode.quiz
+                      ? _buildQuizLobby(theme)
+                      : _buildFlashcards(theme)),
             ),
-          Expanded(
-            child: _quizActive
-                ? (_quizFinished ? _buildQuizResult(theme) : _buildQuizQuestion(theme))
-                : (_mode == _PracticeMode.quiz
-                    ? _buildQuizLobby(theme)
-                    : _buildFlashcards(theme)),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }

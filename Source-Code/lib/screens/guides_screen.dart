@@ -4,6 +4,7 @@ import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_theme.dart';
+import '../theme/app_tokens.dart';
 
 class GuidesScreen extends StatelessWidget {
   const GuidesScreen({super.key, required this.controller});
@@ -38,13 +39,17 @@ class GuidesScreen extends StatelessWidget {
     final theme = Theme.of(context);
     final scheme = theme.colorScheme;
 
+    final hPad = AppTokens.horizontalPadding(context);
+
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: hPad,
         title: const Text('Awareness Guides'),
       ),
-      body: ListView(
-        padding: const EdgeInsets.fromLTRB(16, 6, 16, 28),
-        children: [
+      body: ResponsiveContent(
+        child: ListView(
+          padding: EdgeInsets.fromLTRB(hPad, AppTokens.s8, hPad, AppTokens.s28),
+          children: [
           Text(
             'Practical checklists to help you read offers, understand payslips, protect your rights, and leave roles smoothly.',
             style: theme.textTheme.bodyMedium?.copyWith(
@@ -179,6 +184,7 @@ class GuidesScreen extends StatelessWidget {
             );
           }),
         ],
+        ),
       ),
     );
   }

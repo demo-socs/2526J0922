@@ -53,7 +53,6 @@ class ProgressSummaryCard extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
-                      mainAxisSize: MainAxisSize.min,
                       children: [
                         Icon(
                           Icons.auto_graph_rounded,
@@ -61,10 +60,14 @@ class ProgressSummaryCard extends StatelessWidget {
                           color: Colors.white.withValues(alpha: 0.85),
                         ),
                         const SizedBox(width: 6),
-                        Text(
-                          'Your Learning Progress',
-                          style: theme.textTheme.labelMedium?.copyWith(
-                            color: Colors.white.withValues(alpha: 0.88),
+                        Flexible(
+                          child: Text(
+                            'Your Learning Progress',
+                            style: theme.textTheme.labelMedium?.copyWith(
+                              color: Colors.white.withValues(alpha: 0.88),
+                            ),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
                           ),
                         ),
                       ],

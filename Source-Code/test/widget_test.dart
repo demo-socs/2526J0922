@@ -132,4 +132,27 @@ void main() {
     expect(controller.checklistDoneForGuide(firstGuide), 0);
     expect(controller.checklistDoneForGuide(secondGuide), 1);
   });
+
+  testWidgets('All main tabs render cleanly on compact Android screen (360x800)',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    await tester.pumpWidget(WorkTermsApp(controller: controller));
+    await tester.pumpAndSettle();
+    expect(tester.takeException(), isNull,
+        reason: 'Unexpected layout exception on Home tab at 360x800');
+
+    for (final label in ['Glossary', 'Practice', 'Saved', 'Guides']) {
+      await tester.tap(find.widgetWithText(NavigationDestination, label));
+      await tester.pumpAndSettle();
+      expect(tester.takeException(), isNull,
+          reason: 'Unexpected layout exception on $label tab at 360x800');
+    }
+  });
 }

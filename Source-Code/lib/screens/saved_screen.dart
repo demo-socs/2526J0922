@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import '../models/glossary_term.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
+import '../theme/app_tokens.dart';
 import '../widgets/term_card.dart';
 import 'term_detail_screen.dart';
 
@@ -35,33 +36,46 @@ class _SavedScreenState extends State<SavedScreen> {
       items.map((t) => t.id).toSet(),
     ).isNotEmpty;
 
+    final hPad = AppTokens.horizontalPadding(context);
+
     return Scaffold(
       appBar: AppBar(
+        titleSpacing: hPad,
         title: const Text('Saved & Progress'),
       ),
-      body: Column(
-        children: [
-          Padding(
-            padding: const EdgeInsets.fromLTRB(16, 4, 16, 12),
-            child: SegmentedButton<TermFilterMode>(
-              segments: [
-                ButtonSegment(
-                  value: TermFilterMode.saved,
-                  label: Text('Saved (${controller.savedCount})'),
-                ),
-                ButtonSegment(
-                  value: TermFilterMode.needsReview,
-                  label: Text('Review (${controller.reviewCount})'),
-                ),
-                ButtonSegment(
-                  value: TermFilterMode.understood,
-                  label: Text('Done (${controller.understoodCount})'),
-                ),
-              ],
-              selected: {_tab},
-              onSelectionChanged: (set) => setState(() => _tab = set.first),
+      body: ResponsiveContent(
+        child: Column(
+          children: [
+            Padding(
+              padding: EdgeInsets.fromLTRB(hPad, AppTokens.s4, hPad, AppTokens.s12),
+              child: SegmentedButton<TermFilterMode>(
+                segments: [
+                  ButtonSegment(
+                    value: TermFilterMode.saved,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Saved (${controller.savedCount})'),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: TermFilterMode.needsReview,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Review (${controller.reviewCount})'),
+                    ),
+                  ),
+                  ButtonSegment(
+                    value: TermFilterMode.understood,
+                    label: FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text('Done (${controller.understoodCount})'),
+                    ),
+                  ),
+                ],
+                selected: {_tab},
+                onSelectionChanged: (set) => setState(() => _tab = set.first),
+              ),
             ),
-          ),
           if (items.isNotEmpty && hasMatchingQuestions)
             Padding(
               padding: const EdgeInsets.fromLTRB(16, 0, 16, 8),
@@ -164,6 +178,7 @@ class _SavedScreenState extends State<SavedScreen> {
                   ),
           ),
         ],
+        ),
       ),
     );
   }
