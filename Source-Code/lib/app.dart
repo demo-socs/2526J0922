@@ -1,5 +1,6 @@
 import 'package:material_ui/material_ui.dart';
 
+import 'providers/auth_controller.dart';
 import 'providers/learning_controller.dart';
 import 'screens/glossary_screen.dart';
 import 'screens/guides_screen.dart';
@@ -9,9 +10,14 @@ import 'screens/saved_screen.dart';
 import 'theme/app_theme.dart';
 
 class WorkTermsApp extends StatefulWidget {
-  const WorkTermsApp({super.key, this.controller});
+  const WorkTermsApp({
+    super.key,
+    this.controller,
+    this.authController,
+  });
 
   final LearningController? controller;
+  final AuthController? authController;
 
   @override
   State<WorkTermsApp> createState() => _WorkTermsAppState();
@@ -19,20 +25,27 @@ class WorkTermsApp extends StatefulWidget {
 
 class _WorkTermsAppState extends State<WorkTermsApp> {
   late final LearningController _controller;
+  late final AuthController _authController;
   late final bool _ownsController;
+  late final bool _ownsAuthController;
   int _selectedIndex = 0;
 
   @override
   void initState() {
     super.initState();
     _ownsController = widget.controller == null;
+    _ownsAuthController = widget.authController == null;
     _controller = widget.controller ?? LearningController();
+    _authController = widget.authController ?? AuthController();
   }
 
   @override
   void dispose() {
     if (_ownsController) {
       _controller.dispose();
+    }
+    if (_ownsAuthController) {
+      _authController.dispose();
     }
     super.dispose();
   }
@@ -44,11 +57,12 @@ class _WorkTermsAppState extends State<WorkTermsApp> {
   @override
   Widget build(BuildContext context) {
     return ListenableBuilder(
-      listenable: _controller,
+      listenable: Listenable.merge([_controller, _authController]),
       builder: (context, _) {
         final destinations = <Widget>[
           HomeScreen(
             controller: _controller,
+            authController: _authController,
             onOpenGlossary: () => _navigateToTab(1),
             onOpenPractice: () => _navigateToTab(2),
             onOpenSaved: () => _navigateToTab(3),

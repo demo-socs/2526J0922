@@ -3,7 +3,10 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:workterms/app.dart';
+import 'package:workterms/models/user_account.dart';
+import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
+import 'package:workterms/screens/register_screen.dart';
 import 'package:workterms/services/glossary_data.dart';
 
 void main() {
@@ -183,5 +186,72 @@ void main() {
     await tester.tap(find.text('Start Learning'));
     await tester.pumpAndSettle();
     expect(find.byType(TextField), findsOneWidget);
+  });
+
+  test('RegistrationValidators checks name, email, password, and confirm match', () {
+    expect(RegistrationValidators.validateName(''), isNotNull);
+    expect(RegistrationValidators.validateName('A'), isNotNull);
+    expect(RegistrationValidators.validateName('Priya Sharma'), isNull);
+
+    expect(RegistrationValidators.validateEmail(''), isNotNull);
+    expect(RegistrationValidators.validateEmail('not-an-email'), isNotNull);
+    expect(RegistrationValidators.validateEmail('priya@example.com'), isNull);
+
+    expect(RegistrationValidators.validatePassword('short1'), isNotNull);
+    expect(RegistrationValidators.validatePassword('onlyletters'), isNotNull);
+    expect(RegistrationValidators.validatePassword('Secure123'), isNull);
+
+    expect(
+      RegistrationValidators.validateConfirmPassword('Mismatch1', 'Secure123'),
+      isNotNull,
+    );
+    expect(
+      RegistrationValidators.validateConfirmPassword('Secure123', 'Secure123'),
+      isNull,
+    );
+  });
+
+  testWidgets('RegisterScreen validates fields and shows success / error feedback',
+      (tester) async {
+    tester.view.physicalSize = const Size(430, 932);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final auth = AuthController();
+    await auth.load();
+
+    await tester.pumpWidget(
+      MaterialApp(home: RegisterScreen(authController: auth)),
+    );
+    await tester.pumpAndSettle();
+
+    // Submit empty form -> displays validation errors.
+    await tester.ensureVisible(find.byKey(const Key('register_submit_button')));
+    await tester.tap(find.byKey(const Key('register_submit_button')));
+    await tester.pumpAndSettle();
+    expect(find.text('Please enter your full name.'), findsOneWidget);
+    expect(find.text('Please fix the highlighted fields and try again.'), findsOneWidget);
+
+    // Fill valid values -> displays success banner and registered profile.
+    await tester.enterText(find.byKey(const Key('register_name_field')), 'Priya Sharma');
+    await tester.enterText(find.byKey(const Key('register_email_field')), 'priya@example.com');
+    await tester.enterText(find.byKey(const Key('register_password_field')), 'Secure123!');
+    await tester.enterText(find.byKey(const Key('register_confirm_field')), 'Secure123!');
+    await tester.ensureVisible(find.byKey(const Key('register_submit_button')));
+    await tester.tap(find.byKey(const Key('register_submit_button')));
+    await tester.pumpAndSettle();
+
+    expect(find.text('Account created! Welcome to WorkTerms, Priya Sharma.'), findsWidgets);
+    expect(find.text('Registered Profile'), findsOneWidget);
+
+    // Duplicate email -> displays error message.
+    final duplicate = await auth.register(
+      name: 'Priya Two',
+      email: 'PRIYA@example.com',
+      password: 'Password9',
+    );
+    expect(duplicate.success, isFalse);
+    expect(duplicate.message, 'An account with this email is already registered.');
   });
 }

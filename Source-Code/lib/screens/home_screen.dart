@@ -1,18 +1,21 @@
 import 'package:material_ui/material_ui.dart';
 
 import '../models/glossary_term.dart';
+import '../providers/auth_controller.dart';
 import '../providers/learning_controller.dart';
 import '../services/glossary_data.dart';
 import '../theme/app_tokens.dart';
 import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
 import '../widgets/welcome_banner.dart';
+import 'register_screen.dart';
 import 'term_detail_screen.dart';
 
 class HomeScreen extends StatelessWidget {
   const HomeScreen({
     super.key,
     required this.controller,
+    this.authController,
     required this.onOpenGlossary,
     required this.onOpenPractice,
     required this.onOpenSaved,
@@ -20,6 +23,7 @@ class HomeScreen extends StatelessWidget {
   });
 
   final LearningController controller;
+  final AuthController? authController;
   final VoidCallback onOpenGlossary;
   final VoidCallback onOpenPractice;
   final VoidCallback onOpenSaved;
@@ -113,6 +117,24 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          if (authController != null)
+            IconButton(
+              tooltip: authController!.isSignedIn
+                  ? 'Account (${authController!.currentUser!.name})'
+                  : 'Register account',
+              onPressed: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute(
+                    builder: (_) => RegisterScreen(authController: authController!),
+                  ),
+                );
+              },
+              icon: Icon(
+                authController!.isSignedIn
+                    ? Icons.account_circle_rounded
+                    : Icons.person_add_alt_1_rounded,
+              ),
+            ),
           Padding(
             padding: const EdgeInsets.only(right: AppTokens.s8),
             child: IconButton(
