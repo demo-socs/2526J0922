@@ -8,6 +8,7 @@ import '../theme/app_tokens.dart';
 import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
 import '../widgets/welcome_banner.dart';
+import 'category_detail_screen.dart';
 import 'dashboard_screen.dart';
 import 'login_screen.dart';
 import 'term_detail_screen.dart';
@@ -278,9 +279,14 @@ class HomeScreen extends StatelessWidget {
                   done: done,
                   total: total,
                   onTap: () {
-                    controller.selectCategory(category);
-                    controller.setFilterMode(TermFilterMode.all);
-                    onOpenGlossary();
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (_) => CategoryDetailScreen(
+                          category: category,
+                          controller: controller,
+                        ),
+                      ),
+                    );
                   },
                 ),
               );

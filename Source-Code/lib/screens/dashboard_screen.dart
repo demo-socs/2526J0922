@@ -8,6 +8,7 @@ import '../theme/app_tokens.dart';
 import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
 import '../widgets/term_card.dart';
+import 'category_detail_screen.dart';
 import 'login_screen.dart';
 import 'term_detail_screen.dart';
 
@@ -178,12 +179,14 @@ class DashboardScreen extends StatelessWidget {
                       done: done,
                       total: total,
                       onTap: () {
-                        controller.selectCategory(category);
-                        controller.setFilterMode(TermFilterMode.all);
-                        if (onOpenGlossary != null) {
-                          Navigator.of(context).pop();
-                          onOpenGlossary!();
-                        }
+                        Navigator.of(context).push(
+                          MaterialPageRoute(
+                            builder: (_) => CategoryDetailScreen(
+                              category: category,
+                              controller: controller,
+                            ),
+                          ),
+                        );
                       },
                     ),
                   );

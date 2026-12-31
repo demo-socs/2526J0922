@@ -3,9 +3,11 @@ import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import 'package:workterms/app.dart';
+import 'package:workterms/models/glossary_term.dart';
 import 'package:workterms/models/user_account.dart';
 import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
+import 'package:workterms/screens/category_detail_screen.dart';
 import 'package:workterms/screens/dashboard_screen.dart';
 import 'package:workterms/screens/login_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
@@ -423,5 +425,39 @@ void main() {
     // Non-matching query returns empty list cleanly.
     controller.setSearchQuery('xyznonexistentterm');
     expect(controller.filteredTerms, isEmpty);
+  });
+
+  testWidgets('CategoryDetailScreen displays overview, key points, and related terms',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+
+    // Verify all 5 requested category labels exist.
+    final shortLabels = TermCategory.values.map((c) => c.shortLabel).toSet();
+    expect(shortLabels, containsAll(['Salary', 'Employment', 'Contracts', 'Leave', 'Rights']));
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: CategoryDetailScreen(
+          category: TermCategory.payAndHours,
+          controller: controller,
+        ),
+      ),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Salary & Pay'), findsWidgets);
+    expect(find.text('Key Things to Know'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -450));
+    await tester.pumpAndSettle();
+    expect(find.text('Related Terms'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
