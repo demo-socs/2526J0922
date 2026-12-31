@@ -6,7 +6,7 @@ import '../services/glossary_data.dart';
 import '../theme/app_theme.dart';
 import '../theme/app_tokens.dart';
 
-class TermDetailScreen extends StatelessWidget {
+class TermDetailScreen extends StatefulWidget {
   const TermDetailScreen({
     super.key,
     required this.term,
@@ -17,7 +17,22 @@ class TermDetailScreen extends StatelessWidget {
   final LearningController controller;
 
   @override
+  State<TermDetailScreen> createState() => _TermDetailScreenState();
+}
+
+class _TermDetailScreenState extends State<TermDetailScreen> {
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      widget.controller.recordTermViewed(widget.term.id);
+    });
+  }
+
+  @override
   Widget build(BuildContext context) {
+    final term = widget.term;
+    final controller = widget.controller;
     return ListenableBuilder(
       listenable: controller,
       builder: (context, _) {

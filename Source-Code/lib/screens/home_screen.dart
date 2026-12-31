@@ -8,6 +8,7 @@ import '../theme/app_tokens.dart';
 import '../widgets/home_info_cards.dart';
 import '../widgets/progress_summary_card.dart';
 import '../widgets/welcome_banner.dart';
+import 'dashboard_screen.dart';
 import 'login_screen.dart';
 import 'term_detail_screen.dart';
 
@@ -117,6 +118,22 @@ class HomeScreen extends StatelessWidget {
           ],
         ),
         actions: [
+          IconButton(
+            tooltip: 'Open dashboard',
+            onPressed: () {
+              Navigator.of(context).push(
+                MaterialPageRoute(
+                  builder: (_) => DashboardScreen(
+                    controller: controller,
+                    authController: authController,
+                    onOpenGlossary: onOpenGlossary,
+                    onOpenSaved: onOpenSaved,
+                  ),
+                ),
+              );
+            },
+            icon: const Icon(Icons.dashboard_rounded),
+          ),
           if (authController != null)
             IconButton(
               tooltip: authController!.isSignedIn

@@ -15,6 +15,7 @@ class LearningController extends ChangeNotifier {
   final Set<String> _reviewTermIds = {};
   final Set<String> _completedChecklistIds = {};
   final List<String> _recentSearches = [];
+  final List<String> _recentViewedTermIds = [];
 
   int _bestQuizPercent = 0;
   int _lastQuizPercent = 0;
@@ -37,6 +38,20 @@ class LearningController extends ChangeNotifier {
   Set<String> get reviewTermIds => Set.unmodifiable(_reviewTermIds);
   Set<String> get completedChecklistIds => Set.unmodifiable(_completedChecklistIds);
   List<String> get recentSearches => List.unmodifiable(_recentSearches);
+  List<String> get recentViewedTermIds => List.unmodifiable(_recentViewedTermIds);
+
+  List<GlossaryTerm> get recentlyViewedTerms => _recentViewedTermIds
+      .map(GlossaryData.findById)
+      .whereType<GlossaryTerm>()
+      .toList();
+
+  List<GlossaryTerm> get bookmarkedTerms =>
+      GlossaryData.terms.where((t) => _savedTermIds.contains(t.id)).toList();
+
+  int get totalChecklistItems =>
+      GlossaryData.guides.fold<int>(0, (sum, g) => sum + g.items.length);
+
+  int get completedChecklistCount => _completedChecklistIds.length;
 
   int get totalTerms => GlossaryData.terms.length;
   int get savedCount => _savedTermIds.length;
@@ -78,6 +93,9 @@ class LearningController extends ChangeNotifier {
     _recentSearches
       ..clear()
       ..addAll(snapshot.recentSearches);
+    _recentViewedTermIds
+      ..clear()
+      ..addAll(snapshot.recentViewedTermIds.where(validTermIds.contains));
     _bestQuizPercent = snapshot.bestQuizPercent.clamp(0, 100);
     _lastQuizPercent = snapshot.lastQuizPercent.clamp(0, 100);
     _quizAttempts = snapshot.quizAttempts < 0 ? 0 : snapshot.quizAttempts;
@@ -152,6 +170,17 @@ class LearningController extends ChangeNotifier {
   void clearRecentSearches() {
     _recentSearches.clear();
     _storage.saveRecentSearches(_recentSearches);
+    notifyListeners();
+  }
+
+  void recordTermViewed(String termId) {
+    if (GlossaryData.findById(termId) == null) return;
+    _recentViewedTermIds.remove(termId);
+    _recentViewedTermIds.insert(0, termId);
+    if (_recentViewedTermIds.length > 6) {
+      _recentViewedTermIds.removeRange(6, _recentViewedTermIds.length);
+    }
+    _storage.saveRecentViewedTermIds(_recentViewedTermIds);
     notifyListeners();
   }
 

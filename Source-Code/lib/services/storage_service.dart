@@ -8,6 +8,7 @@ class LearningSnapshot {
     this.reviewTermIds = const {},
     this.completedChecklistIds = const {},
     this.recentSearches = const [],
+    this.recentViewedTermIds = const [],
     this.bestQuizPercent = 0,
     this.lastQuizPercent = 0,
     this.quizAttempts = 0,
@@ -19,6 +20,7 @@ class LearningSnapshot {
   final Set<String> reviewTermIds;
   final Set<String> completedChecklistIds;
   final List<String> recentSearches;
+  final List<String> recentViewedTermIds;
   final int bestQuizPercent;
   final int lastQuizPercent;
   final int quizAttempts;
@@ -31,6 +33,7 @@ class StorageService {
   static const _kReview = 'wt_review_terms';
   static const _kChecklist = 'wt_completed_checklist';
   static const _kRecentSearches = 'wt_recent_searches';
+  static const _kRecentViewed = 'wt_recent_viewed_terms';
   static const _kBestQuiz = 'wt_best_quiz_percent';
   static const _kLastQuiz = 'wt_last_quiz_percent';
   static const _kQuizAttempts = 'wt_quiz_attempts';
@@ -57,6 +60,7 @@ class StorageService {
       reviewTermIds: (prefs.getStringList(_kReview) ?? const []).toSet(),
       completedChecklistIds: (prefs.getStringList(_kChecklist) ?? const []).toSet(),
       recentSearches: prefs.getStringList(_kRecentSearches) ?? const [],
+      recentViewedTermIds: prefs.getStringList(_kRecentViewed) ?? const [],
       bestQuizPercent: prefs.getInt(_kBestQuiz) ?? 0,
       lastQuizPercent: prefs.getInt(_kLastQuiz) ?? 0,
       quizAttempts: prefs.getInt(_kQuizAttempts) ?? 0,
@@ -80,6 +84,11 @@ class StorageService {
   Future<void> saveRecentSearches(List<String> searches) async {
     final prefs = await _instance();
     await prefs.setStringList(_kRecentSearches, searches);
+  }
+
+  Future<void> saveRecentViewedTermIds(List<String> termIds) async {
+    final prefs = await _instance();
+    await prefs.setStringList(_kRecentViewed, termIds);
   }
 
   Future<void> saveQuizStats({

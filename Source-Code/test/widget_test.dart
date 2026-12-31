@@ -6,6 +6,7 @@ import 'package:workterms/app.dart';
 import 'package:workterms/models/user_account.dart';
 import 'package:workterms/providers/auth_controller.dart';
 import 'package:workterms/providers/learning_controller.dart';
+import 'package:workterms/screens/dashboard_screen.dart';
 import 'package:workterms/screens/login_screen.dart';
 import 'package:workterms/screens/register_screen.dart';
 import 'package:workterms/services/glossary_data.dart';
@@ -340,5 +341,60 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Signed In'), findsOneWidget);
     expect(find.text('Maya Lin'), findsOneWidget);
+  });
+
+  test('Controller tracks recently viewed terms, deduplicates, and caps at 6',
+      () async {
+    final controller = LearningController();
+    await controller.load();
+
+    final ids = GlossaryData.terms.take(8).map((t) => t.id).toList();
+    for (final id in ids) {
+      controller.recordTermViewed(id);
+    }
+    expect(controller.recentViewedTermIds.length, 6);
+    expect(controller.recentViewedTermIds.first, ids.last);
+
+    // Re-viewing an earlier item promotes it to the front without duplicating.
+    controller.recordTermViewed(ids[4]);
+    expect(controller.recentViewedTermIds.first, ids[4]);
+    expect(controller.recentViewedTermIds.where((id) => id == ids[4]).length, 1);
+
+    // Unknown IDs are ignored.
+    controller.recordTermViewed('not-a-real-term');
+    expect(controller.recentViewedTermIds.length, 6);
+  });
+
+  testWidgets('DashboardScreen displays categories, recent terms, and bookmarks',
+      (tester) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1.0;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+
+    final controller = LearningController();
+    await controller.load();
+    await controller.toggleSaved('probation-period');
+    controller.recordTermViewed('annual-leave');
+
+    await tester.pumpWidget(
+      MaterialApp(home: DashboardScreen(controller: controller)),
+    );
+    await tester.pumpAndSettle();
+
+    expect(find.text('Dashboard'), findsOneWidget);
+    expect(find.text('Checklist Progress'), findsOneWidget);
+    expect(find.text('Legal Categories'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -600));
+    await tester.pumpAndSettle();
+    expect(find.text('Recently Viewed Terms'), findsOneWidget);
+    expect(find.text('Annual Leave'), findsOneWidget);
+
+    await tester.drag(find.byType(ListView).first, const Offset(0, -350));
+    await tester.pumpAndSettle();
+    expect(find.text('Bookmarks'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
