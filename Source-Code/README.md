@@ -1,20 +1,25 @@
-# Source-Code/
+# WorkTerms — Flutter Source Code
 
-The Flutter application lives here. All `flutter` commands run from this folder.
+This folder contains the **WorkTerms Glossary** Flutter application (Android & Web).
+
+## Run & Verify
 
 ```powershell
 cd Source-Code
-flutter pub get
+flutter pub get --offline
+flutter analyze
+flutter test
 flutter run -d chrome --web-port=8080
-flutter run            # Android device / emulator
-flutter build apk --release
 ```
 
-## Starting a new project here
+## Architecture
 
-If this folder is empty, scaffold the app in place:
+- `lib/models/glossary_term.dart` — Core domain models and enums.
+- `lib/services/glossary_data.dart` — Curated work agreement terms, scenario quiz questions, and checklists.
+- `lib/services/storage_service.dart` — Local offline persistence via `SharedPreferences`.
+- `lib/providers/learning_controller.dart` — Reactive state, search/filtering, progress tracking, and persistence sync.
+- `lib/theme/app_theme.dart` — Material 3 light & dark themes.
+- `lib/screens/` — Home, Glossary, Term Detail, Practice (Quiz & Flashcards), Saved, and Guides screens.
+- `lib/widgets/` — Reusable `ProgressSummaryCard` and `TermCard` components.
 
-```powershell
-flutter create . --project-name <your_app> --org com.example --platforms=android,web
-```
-
+For the full audit of existing features, missing functionality, and potential issues, see [../PROJECT_ANALYSIS.md](../PROJECT_ANALYSIS.md).
